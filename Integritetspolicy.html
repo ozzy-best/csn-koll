@@ -1,105 +1,327 @@
-# Integritetspolicy – CSN-koll
 
-**Senast uppdaterad:** 10 december 2026
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Integritetspolicy – CSN-koll</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-## 1. Om CSN-koll
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: #f5f7fb;
+      color: #253047;
+      line-height: 1.8;
+    }
 
-CSN-koll är en kostnadsfri applikation som hjälper användare att hålla koll på sina inkomster, beräkna sitt återstående fribelopp och planera sin ekonomi under studietiden.
+    header {
+      background: white;
+      border-bottom: 1px solid #e8edf5;
+      padding: 22px 7%;
+    }
 
-Applikationen är ett fristående hjälpmedel och är inte utvecklad, ägd eller godkänd av Centrala studiestödsnämnden (CSN).
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      color: #173b72;
+      letter-spacing: -0.8px;
+    }
 
-Vi värnar om användarnas integritet och arbetar för att personuppgifter ska hanteras på ett säkert, ansvarsfullt och transparent sätt.
+    .brand span {
+      color: #3982e8;
+    }
 
-## 2. Vilka uppgifter samlas in?
+    .container {
+      max-width: 850px;
+      margin: 65px auto;
+      padding: 0 22px;
+    }
 
-Beroende på vilka funktioner användaren använder kan följande uppgifter behandlas:
+    .document {
+      background: white;
+      border: 1px solid #e8edf5;
+      border-radius: 18px;
+      padding: 55px 60px;
+      box-shadow: 0 8px 35px rgba(30, 55, 90, 0.05);
+    }
 
-- **Kontouppgifter:** E-postadress och eventuella uppgifter som används för inloggning.
-- **Inkomstuppgifter:** Registrerade löner, arbetade timmar, arbetsgivare och inkomsthistorik.
-- **CSN-relaterade uppgifter:** Fribelopp, studietid, inkomstgränser och beräkningsunderlag.
-- **Teknisk information:** Uppgifter som behövs för att applikationen ska fungera, exempelvis teknisk information om enheten och anslutningen.
+    .tag {
+      display: inline-block;
+      background: #edf4ff;
+      color: #2764b5;
+      padding: 5px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
 
-Användaren ansvarar själv för att uppgifter som registreras i applikationen är korrekta.
+    h1 {
+      font-size: 34px;
+      line-height: 1.3;
+      letter-spacing: -1px;
+      color: #172d4e;
+      margin-bottom: 12px;
+    }
 
-## 3. Varför behandlar vi uppgifterna?
+    .updated {
+      color: #8290a4;
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
 
-Uppgifterna används enbart för att tillhandahålla applikationens funktioner, bland annat för att:
+    .intro {
+      background: #f5f8fd;
+      border-left: 4px solid #3982e8;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 38px;
+      color: #43536b;
+    }
 
-- Beräkna inkomster och återstående fribelopp.
-- Spara och visa tidigare registrerade inkomster.
-- Synkronisera användarens information mellan enheter.
-- Tillhandahålla och förbättra applikationens funktionalitet.
-- Upprätthålla säkerheten och förebygga obehörig åtkomst.
+    section {
+      margin-bottom: 32px;
+    }
 
-Personuppgifter används inte för att sälja användarprofiler eller för att skapa kommersiella register.
+    h2 {
+      color: #193b6c;
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
 
-## 4. Lagring och säkerhet
+    p, li {
+      font-size: 14.5px;
+      color: #536176;
+    }
 
-CSN-koll använder Firebase från Google för de databas- och synkroniseringsfunktioner som är aktiverade i applikationen.
+    ul {
+      padding-left: 22px;
+      margin-top: 10px;
+    }
 
-Information kan lagras digitalt hos dessa tjänsteleverantörer.
+    li {
+      margin-bottom: 7px;
+    }
 
-Vi strävar efter att skydda information genom lämpliga tekniska och organisatoriska säkerhetsåtgärder. Det kan bland annat omfatta krypterad dataöverföring och begränsad åtkomst.
+    a {
+      color: #3479d3;
+      text-decoration: none;
+    }
 
-Ingen digital tjänst kan garantera fullständig säkerhet, men vi arbetar för att minimera riskerna för obehörig åtkomst, förlust och missbruk av information.
+    a:hover {
+      text-decoration: underline;
+    }
 
-## 5. Delning av personuppgifter
+    .contact {
+      background: #f5f8fd;
+      padding: 22px;
+      border-radius: 12px;
+    }
 
-Vi säljer, hyr inte ut och delar inte användarnas personuppgifter med tredje part i kommersiellt syfte.
+    .back {
+      display: inline-block;
+      margin-top: 30px;
+      background: #193e73;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
 
-Uppgifter kan behandlas av tekniska tjänsteleverantörer, exempelvis Google Firebase och GitHub, i den utsträckning det krävs för att driva och tillhandahålla applikationen.
+    .back:hover {
+      background: #28558e;
+      text-decoration: none;
+    }
 
-Sådana leverantörer behandlar endast uppgifter enligt de villkor och instruktioner som gäller för respektive tjänst och behandling.
+    footer {
+      text-align: center;
+      color: #96a1b1;
+      font-size: 12px;
+      padding: 25px;
+    }
 
-## 6. Hur länge sparas uppgifterna?
+    @media (max-width: 600px) {
+      .container {
+        margin: 25px auto;
+        padding: 0 14px;
+      }
 
-Personuppgifter sparas endast så länge det är nödvändigt för de ändamål som beskrivs i denna policy.
+      .document {
+        padding: 30px 22px;
+        border-radius: 13px;
+      }
 
-Om användaren väljer att avsluta sitt konto ska personuppgifterna raderas eller anonymiseras, med undantag för uppgifter som enligt lag måste sparas under en viss period.
+      h1 {
+        font-size: 27px;
+      }
 
-Tekniska säkerhetsloggar kan ha separata lagringstider beroende på vilken tjänst som används.
+      header {
+        padding: 18px 22px;
+      }
+    }
+  </style>
+</head>
 
-## 7. Användarens rättigheter
+<body>
 
-Enligt GDPR har användaren bland annat rätt att:
+<header>
+  <div class="brand">CSN<span>-koll</span></div>
+</header>
 
-- Begära information om vilka personuppgifter som behandlas.
-- Begära tillgång till sina personuppgifter.
-- Begära rättelse av felaktiga uppgifter.
-- Begära radering av sina personuppgifter.
-- Begära begränsning av behandlingen.
-- Invända mot behandling när det är tillämpligt.
-- Lämna klagomål till Integritetsskyddsmyndigheten (IMY).
+<main class="container">
+  <article class="document">
 
-För att utöva sina rättigheter kan användaren kontakta oss via kontaktuppgifterna nedan.
+    <span class="tag">Juridisk information</span>
 
-## 8. Cookies och spårning
+    <h1>Integritetspolicy</h1>
+    <p class="updated">Senast uppdaterad: 10 december 2026</p>
 
-CSN-koll ska inte använda reklamspårning eller sälja användardata till annonsörer.
+    <div class="intro">
+      Din integritet är viktig för oss. Här förklarar vi hur CSN-koll
+      hanterar, lagrar och skyddar information som du registrerar
+      i applikationen.
+    </div>
 
-Om tekniska cookies, analysverktyg eller andra spårningstekniker används kommer information om detta att tillhandahållas i enlighet med gällande lagstiftning.
+    <section>
+      <h2>1. Om CSN-koll</h2>
+      <p>
+        CSN-koll är en kostnadsfri applikation som hjälper användare
+        att hålla koll på sina inkomster, beräkna sitt återstående
+        fribelopp och planera sin ekonomi under studietiden.
+        Applikationen är fristående och är inte utvecklad, ägd eller
+        godkänd av Centrala studiestödsnämnden (CSN).
+      </p>
+    </section>
 
-## 9. Barn och minderåriga
+    <section>
+      <h2>2. Vilka uppgifter samlas in?</h2>
+      <p>Beroende på vilka funktioner som används kan följande uppgifter behandlas:</p>
+      <ul>
+        <li><strong>Kontouppgifter:</strong> E-postadress och uppgifter för inloggning.</li>
+        <li><strong>Inkomstuppgifter:</strong> Löner, arbetade timmar, arbetsgivare och inkomsthistorik.</li>
+        <li><strong>CSN-relaterade uppgifter:</strong> Fribelopp, studietid och inkomstgränser.</li>
+        <li><strong>Teknisk information:</strong> Information som behövs för att applikationen ska fungera.</li>
+      </ul>
+      <p>Användaren ansvarar själv för att registrerade uppgifter är korrekta.</p>
+    </section>
 
-Applikationen är avsedd för personer som vill få bättre kontroll över sin privatekonomi och sina studierelaterade inkomster.
+    <section>
+      <h2>3. Varför behandlar vi uppgifterna?</h2>
+      <p>Informationen används för att:</p>
+      <ul>
+        <li>Beräkna inkomster och återstående fribelopp.</li>
+        <li>Spara och visa tidigare registrerade inkomster.</li>
+        <li>Synkronisera information mellan enheter.</li>
+        <li>Tillhandahålla och förbättra applikationens funktioner.</li>
+        <li>Upprätthålla säkerheten och förebygga obehörig åtkomst.</li>
+      </ul>
+    </section>
 
-Vi uppmanar användare att vara försiktiga med vilka personuppgifter de registrerar.
+    <section>
+      <h2>4. Lagring och säkerhet</h2>
+      <p>
+        CSN-koll använder Firebase från Google för de databas-
+        och synkroniseringsfunktioner som är aktiverade i applikationen.
+        Information kan lagras digitalt hos dessa tjänsteleverantörer.
+      </p>
+      <p>
+        Vi strävar efter att skydda information genom lämpliga
+        tekniska och organisatoriska säkerhetsåtgärder.
+        Ingen digital tjänst kan garantera fullständig säkerhet.
+      </p>
+    </section>
 
-## 10. Ändringar i integritetspolicyn
+    <section>
+      <h2>5. Delning av personuppgifter</h2>
+      <p>
+        Vi säljer, hyr inte ut och delar inte användarnas
+        personuppgifter med tredje part i kommersiellt syfte.
+        Uppgifter kan behandlas av tekniska tjänsteleverantörer,
+        exempelvis Google Firebase och GitHub, i den utsträckning
+        det krävs för att driva applikationen.
+      </p>
+    </section>
 
-Vi kan uppdatera denna integritetspolicy om applikationens funktioner eller behandlingen av personuppgifter förändras.
+    <section>
+      <h2>6. Hur länge sparas uppgifterna?</h2>
+      <p>
+        Personuppgifter sparas endast så länge det är nödvändigt
+        för de ändamål som beskrivs i denna policy. Om användaren
+        avslutar sitt konto ska uppgifterna raderas eller anonymiseras,
+        med undantag för uppgifter som enligt lag måste sparas.
+      </p>
+    </section>
 
-Den senaste versionen kommer alltid att finnas tillgänglig i applikationen eller på dess officiella webbplats.
+    <section>
+      <h2>7. Dina rättigheter enligt GDPR</h2>
+      <p>Du har bland annat rätt att:</p>
+      <ul>
+        <li>Begära tillgång till dina personuppgifter.</li>
+        <li>Begära rättelse av felaktiga uppgifter.</li>
+        <li>Begära att dina personuppgifter raderas.</li>
+        <li>Begära begränsning av behandlingen.</li>
+        <li>Invända mot viss behandling.</li>
+        <li>Lämna klagomål till Integritetsskyddsmyndigheten (IMY).</li>
+      </ul>
+    </section>
 
-## 11. Kontakt
+    <section>
+      <h2>8. Cookies och spårning</h2>
+      <p>
+        CSN-koll ska inte använda reklamspårning eller sälja
+        användardata till annonsörer. Om tekniska cookies,
+        analysverktyg eller andra spårningstekniker används
+        ska information om detta tillhandahållas enligt
+        gällande lagstiftning.
+      </p>
+    </section>
 
-Om du har frågor om integritet, personuppgifter eller hur information behandlas i CSN-koll är du välkommen att kontakta oss.
+    <section>
+      <h2>9. Barn och minderåriga</h2>
+      <p>
+        Applikationen är avsedd för personer som vill få bättre
+        kontroll över sin privatekonomi och sina studierelaterade
+        inkomster. Användare uppmanas att vara försiktiga med
+        vilka personuppgifter de registrerar.
+      </p>
+    </section>
 
-**Applikation:** CSN-koll  
-**Personuppgiftsansvarig:** [Ditt namn eller företagsnamn]  
-**E-post:** [Din kontaktadress]  
-**Webbplats:** [Appens webbplats]
+    <section>
+      <h2>10. Ändringar i integritetspolicyn</h2>
+      <p>
+        Vi kan uppdatera denna policy om applikationens funktioner
+        eller behandlingen av personuppgifter förändras.
+        Den senaste versionen kommer att finnas tillgänglig
+        i applikationen eller på dess officiella webbplats.
+      </p>
+    </section>
 
----
+    <section>
+      <h2>11. Kontakt</h2>
+      <div class="contact">
+        <p><strong>Applikation:</strong> CSN-koll</p>
+        <p><strong>Personuppgiftsansvarig:</strong> [Ditt namn eller företagsnamn]</p>
+        <p><strong>E-post:</strong> [Din kontaktadress]</p>
+        <p><strong>Webbplats:</strong> [Appens webbplats]</p>
+      </div>
+    </section>
 
-CSN-koll värnar om din integritet. Din ekonomiska information ska användas för att hjälpa dig hålla koll på din ekonomi – inte för att säljas vidare.
+    <a class="back" href="index.html">← Tillbaka till CSN-koll</a>
+
+  </article>
+</main>
+
+<footer>
+  © 2026 CSN-koll · Alla rättigheter förbehållna
+</footer>
+
+</body>
+</html>
