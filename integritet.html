@@ -241,6 +241,27 @@ footer {
 @media(prefers-reduced-motion:reduce) {
   * { scroll-behavior:auto; }
 }
+
+
+
+.back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pr);
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+  padding: 9px 0;
+  margin-right: 15px;
+}
+
+.back-top:hover {
+  text-decoration: none;
+  opacity: .75;
+}
+
+
 </style>
 </head>
 
@@ -489,8 +510,19 @@ footer {
     Kontrollera alltid ditt aktuella fribelopp och
     dina uppgifter hos CSN.
   </div>
+  
 
-  <a class="back" href="index.html">← Tillbaka till CSN-koll</a>
+ 
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="back-top">
+      ← Tillbaka
+    </a>
+    <div class="logo">kr</div>
+    <div class="brand">CSN<span>-koll</span></div>
+  </div>
+</header>
+
 
 </main>
 
