@@ -170,7 +170,7 @@ function vInc() {
   ${mons.length ? mons.map(k => `<div class="mh"><span>${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}</span><span>${kr0(g[k].reduce((a, i) => a + cents(i.amount), 0) / 100)}</span></div><div class="card list">${g[k].map(row).join("")}</div>`).join("") : '<div class="card empty"><b>Inga inkomster att visa</b><small class="n">Lägg till din första lön, eller skanna lönespecen.</small></div>'}
   <button class="fab" id="add" aria-label="Lägg till inkomst">+</button>
   <div class="bdp ${open}" id="bdp"></div><div class="sheet ${open}"><div class="grab"></div><h2>${e ? "Redigera inkomst" : "Ny inkomst"}</h2>
-  <button type="button" class="scan" id="up">📄 Skanna eller ladda upp lönespec</button><input id="fup" type="file" accept="image/*,application/pdf" hidden><small class="n" id="scst">Ta en bild, välj ett foto eller en PDF. Den läses i din enhet och sparas inte. Kontrollera uppgifterna innan du sparar.</small>
+  <button type="button" class="scan" id="up">📄 Skanna eller ladda upp lönespec</button><input id="fup" type="file" accept="image/*,application/pdf" hidden><small class="n" id="scst">Ta en bild, välj ett foto eller en PDF. Den läses i din enhet och sparas inte. Kontrollera uppgifterna innan du sparar.</small><div id="cand"></div><details><summary class="n" style="margin-top:8px">Visa avläst text</summary><pre id="raw" style="white-space:pre-wrap;font-size:.75rem;max-height:200px;overflow:auto"></pre></details>
   <form id="f"><label>Arbetsgivare *</label><input id="fe" required maxlength="80" autocomplete="off" value="${esc(e?.employer)}"><div class="chips" id="sg"></div>
   <label>Bruttolön före skatt (kr) *</label><input id="fa" required type="number" min="0.01" step="0.01" inputmode="decimal" value="${e ? e.amount : ""}">
   <label>Utbetalningsdatum *</label><input id="fd" required type="date" value="${e ? e.paid_date : new Date().toISOString().slice(0, 10)}">
@@ -208,18 +208,31 @@ function sugg() {
   box.querySelectorAll("button").forEach(b => b.onclick = () => { const i = l[+b.dataset.s]; $("#fe").value = i.employer; if (!$("#fc").value) $("#fc").value = i.category || ""; box.innerHTML = ""; $("#fa").focus(); });
 }
 // PARSE-START
+function toRows(w) {
+  w = w.filter(i => i.t.trim()).sort((a, b) => a.y - b.y); const rows = [];
+  w.forEach(i => { const r = rows.find(r => Math.abs(r.y - i.y) <= Math.max(3, i.h * 0.5)); if (r) r.w.push(i); else rows.push({y: i.y, w: [i]}); });
+  return rows.sort((a, b) => a.y - b.y).map(r => r.w.sort((a, b) => a.x - b.x).map(i => i.t).join(" ")).join("\n");
+}
+const DRE = /(\d{4})[-./](\d{2})[-./](\d{2})|(\d{2})[-./](\d{2})[-./](\d{4})/g;
 function parsePay(t, known) {
-  const L = t.split(/\r?\n/).map(x => x.trim()).filter(Boolean), out = {};
-  const nums = x => (x.match(/\d{1,3}(?:[ .\u00a0]\d{3})*[,.]\d{2}|\d+[,.]\d{2}/g) || []).map(v => { v = v.replace(/[ \u00a0]/g, ""); const m = v.match(/^(.*)[,.](\d{2})$/); return Number(m[1].replace(/[.,]/g, "") + "." + m[2]); });
-  const dateIn = x => { const m = x.match(/(\d{4})[-./](\d{2})[-./](\d{2})|(\d{2})[-./](\d{2})[-./](\d{4})/); if (!m) return ""; const d = m[1] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[6]}-${m[5]}-${m[4]}`; const mo = +d.slice(5, 7), da = +d.slice(8); return mo >= 1 && mo <= 12 && da >= 1 && da <= 31 ? d : ""; };
-  for (const re of [/brutto/i, /lön\s*före\s*skatt|summa\s*lön|total\s*lön|bruttolön/i]) {
-    for (let i = 0; i < L.length && !out.amount; i++) {
-      if (!re.test(L[i]) || /ack|hittills|år\b/i.test(L[i])) continue;
-      const n = nums(L[i]).concat(nums(L[i + 1] || "")); if (n.length) out.amount = n[0];
-    }
+  const L = t.split(/\r?\n/).map(x => x.trim()).filter(Boolean), out = {amounts: [], dates: []};
+  const okd = d => { const mo = +d.slice(5, 7), da = +d.slice(8); return mo >= 1 && mo <= 12 && da >= 1 && da <= 31; };
+  const datesIn = x => [...x.matchAll(DRE)].map(m => m[1] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[6]}-${m[5]}-${m[4]}`).filter(okd);
+  const nums = x => {
+    x = x.replace(DRE, " "); const o = [], re = /(-\s?)?(\d{1,3}(?:[ .\u00a0]\d{3})*[,.]\d{2}|\d+[,.]\d{2}|\d{1,3}(?:[ \u00a0]\d{3})+(?![\d,.]))/g; let m;
+    while ((m = re.exec(x))) { if (m[1]) continue; const v = m[2].replace(/[ \u00a0]/g, ""), d = v.match(/^(.*)[,.](\d{2})$/); o.push(d ? Number(d[1].replace(/[.,]/g, "") + "." + d[2]) : Number(v)); }
+    return o;
+  };
+  const rowNums = i => nums(L[i]).concat(L[i + 1] && !/[a-zåäö]{4}/i.test(L[i + 1]) ? nums(L[i + 1]) : []);
+  const bad = /ack|hittills|\bår\b|netto/i;
+  for (const re of [/brutto/i, /lön\s*före\s*skatt|skattepliktig|kontant\s*lön|summa\s*lön|total\s*lön|månadslön|fast\s*lön/i]) {
+    for (let i = 0; i < L.length && !out.amount; i++) { if (!re.test(L[i]) || bad.test(L[i])) continue; const n = rowNums(i); if (n.length) out.amount = Math.max(...n); }
     if (out.amount) break;
   }
-  for (let i = 0; i < L.length && !out.date; i++) if (/utbet|betaldag|utbetalas/i.test(L[i])) out.date = dateIn(L[i]) || dateIn(L[i + 1] || "");
+  const big = [...new Set(L.flatMap(l => nums(l)).filter(v => v >= 100))].sort((a, b) => b - a);
+  out.amounts = [...new Set([out.amount, ...big].filter(Boolean))].slice(0, 6);
+  for (let i = 0; i < L.length && !out.date; i++) if (/utbet|betaldag|betaldatum|utbetalas|lönedag|betalas/i.test(L[i])) out.date = datesIn(L[i])[0] || datesIn(L[i + 1] || "")[0];
+  out.dates = [...new Set([out.date, ...L.flatMap(datesIn)].filter(Boolean))].slice(0, 4);
   if (known) out.employer = known;
   else for (let i = 0; i < L.length && !out.employer; i++) {
     if (/arbetsgivare/i.test(L[i])) { const v = L[i].replace(/^.*arbetsgivare\s*:?\s*/i, "") || L[i + 1] || ""; if (v && !/\d{6}/.test(v)) out.employer = v.slice(0, 80); }
@@ -238,27 +251,34 @@ async function pdfRead(file) {
   await loadJS(base + "pdf.min.js");
   pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(await (await fetch(base + "pdf.worker.min.js")).blob());
   const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise, pg = await pdf.getPage(1);
-  const tc = await pg.getTextContent(), text = tc.items.map(i => i.str + (i.hasEOL ? "\n" : " ")).join("");
+  const tc = await pg.getTextContent(), text = toRows(tc.items.map(i => ({t: i.str, x: i.transform[4], y: -i.transform[5], h: i.height || 10})));
   if (text.trim().length > 40) return {text};
   const vp = pg.getViewport({scale: 2.2}), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
   await pg.render({canvasContext: c.getContext("2d"), viewport: vp}).promise; return {canvas: c};
 }
 async function scan(file) {
-  const st = $("#scst"); st.textContent = "Förbereder…";
+  const st = $("#scst"); st.textContent = "Förbereder…"; $("#cand").innerHTML = "";
   try {
     let text = "", src;
     if (file.type === "application/pdf") { const r = await pdfRead(file); text = r.text || ""; src = r.canvas; } else src = await imgCanvas(file);
     if (text.trim().length < 40) {
       await loadJS("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
       st.textContent = "Läser lönespecen… (första gången kan det ta en stund)";
-      text = (await Tesseract.recognize(src, "swe", {logger: m => { if (m.status === "recognizing text") st.textContent = "Läser… " + Math.round(m.progress * 100) + " %"; }})).data.text;
+      const wk = await Tesseract.createWorker("swe", 1, {logger: m => { if (m.status === "recognizing text") st.textContent = "Läser… " + Math.round(m.progress * 100) + " %"; }});
+      await wk.setParameters({tessedit_pageseg_mode: "6", preserve_interword_spaces: "1"});
+      const d = (await wk.recognize(src)).data; await wk.terminate();
+      text = d.words && d.words.length ? toRows(d.words.map(w => ({t: w.text, x: w.bbox.x0, y: (w.bbox.y0 + w.bbox.y1) / 2, h: w.bbox.y1 - w.bbox.y0}))) : d.text;
     }
     const known = emps().map(i => i.employer).find(nm => nm.length > 2 && text.toLowerCase().includes(nm.toLowerCase()));
     const p = parsePay(text, known), got = [];
+    $("#raw").textContent = text;
     if (p.employer) { $("#fe").value = p.employer; got.push("arbetsgivare"); }
     if (p.amount) { $("#fa").value = p.amount; got.push("bruttolön"); }
     if (p.date) { $("#fd").value = p.date; got.push("utbetalningsdatum"); }
-    st.textContent = got.length ? "Ifyllt: " + got.join(", ") + ". Kontrollera uppgifterna och tryck Lägg till." : "Hittade inget tydligt. Fyll i manuellt eller prova en skarpare, rakare bild.";
+    const chip = (t, v, l) => `<button type="button" class="sec" data-t="${t}" data-v="${v}">${l}</button>`;
+    $("#cand").innerHTML = (p.amounts.length ? `<label>Belopp som hittades, tryck för att välja</label><div class="chips">${p.amounts.map(a => chip("fa", a, kr(a))).join("")}</div>` : "") + (p.dates.length > 1 ? `<label>Datum som hittades, tryck för att välja</label><div class="chips">${p.dates.map(d => chip("fd", d, d)).join("")}</div>` : "");
+    $("#cand").querySelectorAll("button").forEach(b => b.onclick = () => { $("#" + b.dataset.t).value = b.dataset.v; });
+    st.textContent = (got.length ? "Ifyllt: " + got.join(", ") + ". " : "Hittade inget tydligt. ") + (p.amount ? "" : "Bruttolönen hittades inte, välj bland beloppen nedan eller skriv in den. ") + "Kontrollera alltid uppgifterna.";
   } catch (e) { st.textContent = "Fel: " + e.message; }
 }
 
