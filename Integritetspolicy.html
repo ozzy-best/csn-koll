@@ -2,325 +2,509 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f7fb">
-  <title>Integritetspolicy – CSN-koll</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2646d8">
+<title>Integritetspolicy – CSN-koll</title>
 
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
-      background: #f5f7fb;
-      color: #253047;
-      line-height: 1.8;
-    }
+<style>
+:root {
+  --bg:#eef1f6;
+  --card:#fff;
+  --tx:#0e1b2c;
+  --mu:#66748a;
+  --bd:#e1e6ef;
+  --pr:#2646d8;
+  --prs:#e8edff;
+  --r:22px;
+  --f:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+}
 
-    header {
-      background: white;
-      border-bottom: 1px solid #e8edf5;
-      padding: 22px 7%;
-    }
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#090f1c;
+    --card:#121b2e;
+    --tx:#eaf0fb;
+    --mu:#8fa0bb;
+    --bd:#223049;
+    --pr:#8aa2ff;
+    --prs:#1a2748;
+  }
+}
 
-    .brand {
-      font-size: 23px;
-      font-weight: 800;
-      color: #173b72;
-      letter-spacing: -0.8px;
-    }
+* { box-sizing:border-box; }
 
-    .brand span {
-      color: #3982e8;
-    }
+html { scroll-behavior:smooth; }
 
-    .container {
-      max-width: 850px;
-      margin: 65px auto;
-      padding: 0 22px;
-    }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--tx);
+  font:1rem/1.55 var(--f);
+  padding-top:env(safe-area-inset-top);
+}
 
-    .document {
-      background: white;
-      border: 1px solid #e8edf5;
-      border-radius: 18px;
-      padding: 55px 60px;
-      box-shadow: 0 8px 35px rgba(30, 55, 90, 0.05);
-    }
+header {
+  background:var(--card);
+  border-bottom:1px solid var(--bd);
+  padding:17px 20px;
+}
 
-    .tag {
-      display: inline-block;
-      background: #edf4ff;
-      color: #2764b5;
-      padding: 5px 13px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 18px;
-    }
+.header-inner {
+  max-width:760px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
 
-    h1 {
-      font-size: 34px;
-      line-height: 1.3;
-      letter-spacing: -1px;
-      color: #172d4e;
-      margin-bottom: 12px;
-    }
+.logo {
+  width:42px;
+  height:42px;
+  background:#2646d8;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:14px;
+  font-size:17px;
+  font-weight:900;
+}
 
-    .updated {
-      color: #8290a4;
-      font-size: 13px;
-      margin-bottom: 32px;
-    }
+.brand {
+  font-size:19px;
+  font-weight:850;
+  letter-spacing:-.6px;
+}
 
-    .intro {
-      background: #f5f8fd;
-      border-left: 4px solid #3982e8;
-      padding: 20px;
-      border-radius: 8px;
-      margin-bottom: 38px;
-      color: #43536b;
-    }
+.brand span { color:var(--pr); }
 
-    section {
-      margin-bottom: 32px;
-    }
+main {
+  max-width:760px;
+  margin:auto;
+  padding:25px 16px 55px;
+}
 
-    h2 {
-      color: #193b6c;
-      font-size: 19px;
-      margin-bottom: 10px;
-    }
+.hero {
+  padding:15px 4px 22px;
+}
 
-    p, li {
-      font-size: 14.5px;
-      color: #536176;
-    }
+.tag {
+  display:inline-block;
+  color:var(--pr);
+  background:var(--prs);
+  padding:6px 12px;
+  border-radius:30px;
+  font-size:.75rem;
+  font-weight:800;
+  margin-bottom:13px;
+}
 
-    ul {
-      padding-left: 22px;
-      margin-top: 10px;
-    }
+h1 {
+  font-size:2rem;
+  line-height:1.2;
+  letter-spacing:-.8px;
+  margin:0 0 9px;
+  font-weight:850;
+}
 
-    li {
-      margin-bottom: 7px;
-    }
+.subtitle {
+  color:var(--mu);
+  font-size:.9rem;
+}
 
-    a {
-      color: #3479d3;
-      text-decoration: none;
-    }
+.updated {
+  color:var(--mu);
+  font-size:.76rem;
+  margin-top:13px;
+}
 
-    a:hover {
-      text-decoration: underline;
-    }
+.intro {
+  background:var(--prs);
+  color:var(--tx);
+  padding:19px;
+  border-radius:var(--r);
+  margin-bottom:17px;
+  font-size:.9rem;
+}
 
-    .contact {
-      background: #f5f8fd;
-      padding: 22px;
-      border-radius: 12px;
-    }
+.intro strong {
+  display:block;
+  color:var(--pr);
+  margin-bottom:5px;
+  font-size:1rem;
+}
 
-    .back {
-      display: inline-block;
-      margin-top: 30px;
-      background: #193e73;
-      color: white;
-      padding: 12px 22px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
-    }
+.card {
+  background:var(--card);
+  border-radius:var(--r);
+  padding:19px;
+  margin-bottom:13px;
+  box-shadow:0 1px 0 var(--bd);
+}
 
-    .back:hover {
-      background: #28558e;
-      text-decoration: none;
-    }
+.card h2 {
+  font-size:1rem;
+  margin:0 0 10px;
+  font-weight:800;
+  letter-spacing:-.2px;
+}
 
-    footer {
-      text-align: center;
-      color: #96a1b1;
-      font-size: 12px;
-      padding: 25px;
-    }
+.number {
+  display:inline-flex;
+  width:29px;
+  height:29px;
+  align-items:center;
+  justify-content:center;
+  background:var(--prs);
+  color:var(--pr);
+  border-radius:10px;
+  margin-right:8px;
+  font-size:.8rem;
+  font-weight:800;
+  vertical-align:middle;
+}
 
-    @media (max-width: 600px) {
-      .container {
-        margin: 25px auto;
-        padding: 0 14px;
-      }
+p {
+  color:var(--mu);
+  font-size:.88rem;
+  margin:7px 0;
+}
 
-      .document {
-        padding: 30px 22px;
-        border-radius: 13px;
-      }
+ul {
+  padding-left:21px;
+  margin:10px 0;
+}
 
-      h1 {
-        font-size: 27px;
-      }
+li {
+  color:var(--mu);
+  font-size:.87rem;
+  margin:7px 0;
+}
 
-      header {
-        padding: 18px 22px;
-      }
-    }
-  </style>
+strong { color:var(--tx); }
+
+a {
+  color:var(--pr);
+  text-decoration:none;
+  font-weight:650;
+}
+
+a:hover { text-decoration:underline; }
+
+.contact {
+  background:var(--bg);
+  border-radius:15px;
+  padding:15px;
+  margin-top:12px;
+}
+
+.contact p { margin:8px 0; }
+
+.note {
+  color:var(--mu);
+  font-size:.78rem;
+  text-align:center;
+  padding:18px 8px;
+}
+
+.back {
+  display:block;
+  width:100%;
+  text-align:center;
+  background:var(--pr);
+  color:white;
+  padding:15px;
+  border-radius:15px;
+  font-weight:800;
+  margin-top:20px;
+}
+
+.back:hover {
+  text-decoration:none;
+  opacity:.9;
+}
+
+footer {
+  text-align:center;
+  color:var(--mu);
+  font-size:.75rem;
+  padding:20px;
+}
+
+@media(min-width:600px) {
+  main { padding-top:38px; }
+  .hero { padding-bottom:27px; }
+  .card { padding:23px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * { scroll-behavior:auto; }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-  <div class="brand">CSN<span>-koll</span></div>
+  <div class="header-inner">
+    <div class="logo">kr</div>
+    <div class="brand">CSN<span>-koll</span></div>
+  </div>
 </header>
 
-<main class="container">
-  <article class="document">
+<main>
 
-    <span class="tag">Juridisk information</span>
-
+  <div class="hero">
+    <span class="tag">INTEGRITET & SÄKERHET</span>
     <h1>Integritetspolicy</h1>
-    <p class="updated">Senast uppdaterad: 10 december 2026</p>
-
-    <div class="intro">
-      Din integritet är viktig för oss. Här förklarar vi hur CSN-koll
-      hanterar, lagrar och skyddar information som du registrerar
-      i applikationen.
+    <div class="subtitle">
+      Så hanterar CSN-koll dina personuppgifter och din information.
     </div>
+    <div class="updated">
+      Senast uppdaterad: 10 december 2026
+    </div>
+  </div>
 
-    <section>
-      <h2>1. Om CSN-koll</h2>
-      <p>
-        CSN-koll är en kostnadsfri applikation som hjälper användare
-        att hålla koll på sina inkomster, beräkna sitt återstående
-        fribelopp och planera sin ekonomi under studietiden.
-        Applikationen är fristående och är inte utvecklad, ägd eller
-        godkänd av Centrala studiestödsnämnden (CSN).
+  <div class="intro">
+    <strong>Din information är viktig.</strong>
+    CSN-koll är utvecklad för att hjälpa dig hålla koll på
+    dina inkomster och ditt fribelopp. Här kan du läsa om
+    hur dina uppgifter lagras, används och skyddas.
+  </div>
+
+  <section class="card">
+    <h2><span class="number">01</span>Om CSN-koll</h2>
+    <p>
+      CSN-koll är en fristående och kostnadsfri applikation
+      som hjälper användare att registrera inkomster,
+      följa sitt fribelopp och få en överblick över sin ekonomi
+      under studietiden.
+    </p>
+    <p>
+      Applikationen är inte utvecklad, ägd eller godkänd
+      av Centrala studiestödsnämnden (CSN).
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">02</span>Vilka uppgifter behandlas?</h2>
+    <p>Beroende på hur du använder appen kan följande uppgifter behandlas:</p>
+    <ul>
+      <li><strong>Kontouppgifter:</strong> E-postadress och uppgifter för inloggning.</li>
+      <li><strong>Inkomstuppgifter:</strong> Arbetsgivare, bruttolön, utbetalningsdatum, kategori och beskrivning.</li>
+      <li><strong>Ekonomiska inställningar:</strong> Fribelopp, kalenderår, halvår och personliga varningsnivåer.</li>
+      <li><strong>Teknisk information:</strong> Information som behövs för att applikationen och dess funktioner ska fungera.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">03</span>Hur används informationen?</h2>
+    <p>
+      Uppgifterna används för att tillhandahålla appens
+      funktioner och ge dig en tydlig överblick över din ekonomi.
+    </p>
+    <ul>
+      <li>Beräkna registrerade inkomster och återstående fribelopp.</li>
+      <li>Visa inkomsthistorik och statistik.</li>
+      <li>Synkronisera information mellan dina enheter när molnlagring används.</li>
+      <li>Spara dina personliga inställningar.</li>
+      <li>Tillhandahålla kontohantering och säker inloggning.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">04</span>Lagring och databaser</h2>
+    <p>
+      CSN-koll använder Supabase för autentisering,
+      databaslagring och synkronisering när molnfunktionen
+      är aktiverad.
+    </p>
+    <p>
+      När molnläget används lagras registrerade inkomster
+      och fribeloppsinställningar i databasen. Inloggning
+      sker med e-postadress och lösenord.
+    </p>
+    <p>
+      Om molnanslutning saknas kan appen i stället använda
+      webbläsarens lokala lagring (localStorage). I detta
+      läge sparas uppgifterna på den aktuella enheten och
+      synkroniseras inte automatiskt mellan enheter.
+    </p>
+    <p>
+      Varningsnivåer sparas lokalt i webbläsaren.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">05</span>Skanning av lönespecifikationer</h2>
+    <p>
+      CSN-koll erbjuder en funktion för att läsa av
+      information från bilder och PDF-filer av lönespecifikationer.
+    </p>
+    <p>
+      Avläsningen utförs lokalt i din webbläsare med hjälp
+      av tekniska bibliotek. Själva lönespecifikationsfilen
+      skickas inte till en extern OCR-tjänst enligt appens
+      nuvarande funktionalitet.
+    </p>
+    <p>
+      Uppgifter som läses av visas i appen så att du kan
+      kontrollera och korrigera dem innan du väljer att spara.
+      Du ansvarar själv för att kontrollera att uppgifterna
+      är korrekta.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">06</span>Delning av information</h2>
+    <p>
+      Appens tekniska funktioner kan innebära att information
+      behandlas av externa tjänsteleverantörer, framför allt
+      Supabase för databas och autentisering.
+    </p>
+    <p>
+      Vi ska inte sälja användarnas personuppgifter eller
+      ekonomiska information till annonsörer eller andra
+      kommersiella aktörer.
+    </p>
+    <p>
+      Uppgifter kan även behandlas av de tekniska leverantörer
+      som behövs för att tillhandahålla och driva tjänsten.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">07</span>Hur länge sparas uppgifterna?</h2>
+    <p>
+      I lokalt läge finns uppgifterna kvar i webbläsaren
+      tills de raderas eller webbläsarens lagring tas bort.
+    </p>
+    <p>
+      I molnläget sparas uppgifterna i databasen tills de
+      raderas genom appens funktioner eller på annat sätt
+      enligt tillämpliga rutiner.
+    </p>
+    <p>
+      Vi arbetar för att inte spara personuppgifter längre
+      än vad som är nödvändigt för ändamålet.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">08</span>Radering av uppgifter och konto</h2>
+    <p>
+      Du kan radera registrerade inkomster och andra
+      kontouppgifter genom appens inställningar.
+    </p>
+    <p>
+      I molnläget finns även en funktion för att begära
+      radering av kontot och tillhörande data.
+    </p>
+    <p>
+      Radering av information är permanent och kan inte
+      ångras. Säkerhetskopior och tekniska loggar kan
+      omfattas av separata lagringstider.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">09</span>Hur skyddas informationen?</h2>
+    <p>
+      CSN-koll använder tekniska lösningar för att skydda
+      information och begränsa obehörig åtkomst.
+      Kommunikation med tjänstens servrar sker via
+      krypterade anslutningar när tjänsterna är korrekt
+      konfigurerade.
+    </p>
+    <p>
+      Ingen digital tjänst kan garantera fullständig säkerhet.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">10</span>Dina rättigheter enligt GDPR</h2>
+    <p>Du har, när förutsättningarna enligt GDPR är uppfyllda, rätt att:</p>
+    <ul>
+      <li>Begära tillgång till dina personuppgifter.</li>
+      <li>Begära rättelse av felaktiga uppgifter.</li>
+      <li>Begära radering av dina uppgifter.</li>
+      <li>Begära begränsning av behandlingen.</li>
+      <li>Invända mot behandling när det är tillämpligt.</li>
+      <li>Begära dataportabilitet när rätten är tillämplig.</li>
+      <li>Lämna klagomål till Integritetsskyddsmyndigheten (IMY).</li>
+    </ul>
+    <p>
+      För frågor om dina rättigheter kan du kontakta
+      oss via kontaktuppgifterna nedan.
+    </p>
+    <p>
+      Läs mer hos
+      <a href="https://www.imy.se/" target="_blank" rel="noopener">
+        Integritetsskyddsmyndigheten
+      </a>.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">11</span>Cookies och lokal lagring</h2>
+    <p>
+      CSN-koll använder webbläsarens lokala lagring för
+      att spara information och inställningar.
+      Supabase kan även använda webbläsarlagring för
+      att hantera inloggningssessioner.
+    </p>
+    <p>
+      Den nuvarande appkoden visar ingen integrerad
+      reklam- eller analysfunktion. Tekniska tjänster
+      och webbhotell kan dock ha egna loggningsrutiner.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">12</span>Ändringar i policyn</h2>
+    <p>
+      Denna integritetspolicy kan uppdateras om appens
+      funktioner eller behandling av personuppgifter förändras.
+    </p>
+    <p>
+      Den senaste versionen kommer att finnas tillgänglig
+      på denna sida.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="number">13</span>Kontaktuppgifter</h2>
+    <p>
+      Har du frågor om hur dina uppgifter behandlas,
+      vill utöva dina rättigheter eller behöver hjälp
+      med radering av information är du välkommen att kontakta oss.
+    </p>
+
+    <div class="contact">
+      <p><strong>Applikation:</strong> CSN-koll</p>
+      <p><strong>Personuppgiftsansvarig:</strong> [Ditt namn/företag]</p>
+      <p><strong>E-post:</strong> [Din supportadress]</p>
+      <p><strong>Webbplats:</strong>
+        <a href="https://ozzy-best.github.io/csn-koll/">
+          CSN-koll
+        </a>
       </p>
-    </section>
+    </div>
+  </section>
 
-    <section>
-      <h2>2. Vilka uppgifter samlas in?</h2>
-      <p>Beroende på vilka funktioner som används kan följande uppgifter behandlas:</p>
-      <ul>
-        <li><strong>Kontouppgifter:</strong> E-postadress och uppgifter för inloggning.</li>
-        <li><strong>Inkomstuppgifter:</strong> Löner, arbetade timmar, arbetsgivare och inkomsthistorik.</li>
-        <li><strong>CSN-relaterade uppgifter:</strong> Fribelopp, studietid och inkomstgränser.</li>
-        <li><strong>Teknisk information:</strong> Information som behövs för att applikationen ska fungera.</li>
-      </ul>
-      <p>Användaren ansvarar själv för att registrerade uppgifter är korrekta.</p>
-    </section>
+  <div class="note">
+    CSN-koll är ett fristående hjälpmedel.
+    Kontrollera alltid ditt aktuella fribelopp och
+    dina uppgifter hos CSN.
+  </div>
 
-    <section>
-      <h2>3. Varför behandlar vi uppgifterna?</h2>
-      <p>Informationen används för att:</p>
-      <ul>
-        <li>Beräkna inkomster och återstående fribelopp.</li>
-        <li>Spara och visa tidigare registrerade inkomster.</li>
-        <li>Synkronisera information mellan enheter.</li>
-        <li>Tillhandahålla och förbättra applikationens funktioner.</li>
-        <li>Upprätthålla säkerheten och förebygga obehörig åtkomst.</li>
-      </ul>
-    </section>
+  <a class="back" href="index.html">← Tillbaka till CSN-koll</a>
 
-    <section>
-      <h2>4. Lagring och säkerhet</h2>
-      <p>
-        CSN-koll använder Firebase från Google för de databas-
-        och synkroniseringsfunktioner som är aktiverade i applikationen.
-        Information kan lagras digitalt hos dessa tjänsteleverantörer.
-      </p>
-      <p>
-        Vi strävar efter att skydda information genom lämpliga
-        tekniska och organisatoriska säkerhetsåtgärder.
-        Ingen digital tjänst kan garantera fullständig säkerhet.
-      </p>
-    </section>
-
-    <section>
-      <h2>5. Delning av personuppgifter</h2>
-      <p>
-        Vi säljer, hyr inte ut och delar inte användarnas
-        personuppgifter med tredje part i kommersiellt syfte.
-        Uppgifter kan behandlas av tekniska tjänsteleverantörer,
-        exempelvis Google Firebase och GitHub, i den utsträckning
-        det krävs för att driva applikationen.
-      </p>
-    </section>
-
-    <section>
-      <h2>6. Hur länge sparas uppgifterna?</h2>
-      <p>
-        Personuppgifter sparas endast så länge det är nödvändigt
-        för de ändamål som beskrivs i denna policy. Om användaren
-        avslutar sitt konto ska uppgifterna raderas eller anonymiseras,
-        med undantag för uppgifter som enligt lag måste sparas.
-      </p>
-    </section>
-
-    <section>
-      <h2>7. Dina rättigheter enligt GDPR</h2>
-      <p>Du har bland annat rätt att:</p>
-      <ul>
-        <li>Begära tillgång till dina personuppgifter.</li>
-        <li>Begära rättelse av felaktiga uppgifter.</li>
-        <li>Begära att dina personuppgifter raderas.</li>
-        <li>Begära begränsning av behandlingen.</li>
-        <li>Invända mot viss behandling.</li>
-        <li>Lämna klagomål till Integritetsskyddsmyndigheten (IMY).</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>8. Cookies och spårning</h2>
-      <p>
-        CSN-koll ska inte använda reklamspårning eller sälja
-        användardata till annonsörer. Om tekniska cookies,
-        analysverktyg eller andra spårningstekniker används
-        ska information om detta tillhandahållas enligt
-        gällande lagstiftning.
-      </p>
-    </section>
-
-    <section>
-      <h2>9. Barn och minderåriga</h2>
-      <p>
-        Applikationen är avsedd för personer som vill få bättre
-        kontroll över sin privatekonomi och sina studierelaterade
-        inkomster. Användare uppmanas att vara försiktiga med
-        vilka personuppgifter de registrerar.
-      </p>
-    </section>
-
-    <section>
-      <h2>10. Ändringar i integritetspolicyn</h2>
-      <p>
-        Vi kan uppdatera denna policy om applikationens funktioner
-        eller behandlingen av personuppgifter förändras.
-        Den senaste versionen kommer att finnas tillgänglig
-        i applikationen eller på dess officiella webbplats.
-      </p>
-    </section>
-
-    <section>
-      <h2>11. Kontakt</h2>
-      <div class="contact">
-        <p><strong>Applikation:</strong> CSN-koll</p>
-        <p><strong>Personuppgiftsansvarig:</strong> [Ditt namn eller företagsnamn]</p>
-        <p><strong>E-post:</strong> [Din kontaktadress]</p>
-        <p><strong>Webbplats:</strong> [Appens webbplats]</p>
-      </div>
-    </section>
-
-    <a class="back" href="index.html">← Tillbaka till CSN-koll</a>
-
-  </article>
 </main>
 
 <footer>
-  © 2026 CSN-koll · Alla rättigheter förbehållna
+  © 2026 CSN-koll
 </footer>
 
 </body>
