@@ -62,12 +62,24 @@ nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-b
 nav[hidden]{display:none}nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:20px;color:var(--mu);font-size:.68rem;font-weight:600;cursor:pointer}
 nav a span{display:flex}nav a.on{background:var(--prs);color:var(--pr)}nav svg{width:22px;height:22px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:9}
+#mb{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--tx);padding:0;box-shadow:0 2px 12px rgba(10,20,50,.14);z-index:6;display:flex;align-items:center;justify-content:center}
+#mb[hidden]{display:none}#mb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+#dr .bdp{z-index:8}.drawer{position:fixed;top:0;right:0;bottom:0;width:min(88vw,370px);background:var(--card);z-index:9;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow:auto;box-shadow:-10px 0 40px rgba(5,10,25,.25);animation:slide .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(100%)}}
+.dh{margin:0 4px 6px}.dh b{display:block;font-size:1.35rem;letter-spacing:-.02em}.dh small{color:var(--mu)}
+.dsec{color:var(--mu);font-size:.82rem;font-weight:700;margin:20px 6px 6px}
+.mi,.drawer summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 12px;border-radius:14px;color:var(--tx);text-decoration:none;font-weight:600;cursor:pointer;list-style:none}
+.drawer summary::-webkit-details-marker{display:none}.mi:active,.drawer summary:active{background:var(--prs)}.mi span,.drawer summary span{color:var(--mu);font-weight:400}
+button.mi{width:100%;background:transparent;color:var(--tx);box-shadow:none;font:inherit;font-weight:600;text-align:left;padding:13px 12px}
+.drawer details[open]{background:var(--bg);border-radius:14px}.drawer details>div{padding:2px 14px 12px;font-size:.92rem;line-height:1.5}.drawer details p{margin:.45rem 0}
+.drawer details .mi{padding:11px 0;color:var(--pr)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav id="nav" hidden></nav>
+<button id="mb" aria-label="Meny" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="dr"></div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -88,7 +100,7 @@ const pc = n => n.toLocaleString("sv-SE", {maximumFractionDigits:1}) + " %";
 const cents = v => Math.round(Number(v) * 100);
 const MON = ["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
 const now = new Date();
-const S = {items:[], limits:{}, year:now.getFullYear(), half:now.getMonth() < 6 ? 1 : 2, view:"dash", sel:-1, sheet:false, edit:null, fm:"", user:null};
+const S = {items:[], limits:{}, year:now.getFullYear(), half:now.getMonth() < 6 ? 1 : 2, view:"dash", sel:-1, sheet:false, menu:false, edit:null, fm:"", user:null};
 let T = JSON.parse(localStorage.getItem("csn_t") || '{"w1":70,"w2":85}');
 const halfOf = d => Number(d.slice(5,7)) <= 6 ? 1 : 2;
 const toast = m => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2500); };
@@ -282,21 +294,58 @@ async function scan(file) {
   } catch (e) { st.textContent = "Fel: " + e.message; }
 }
 
+// ---------- Sidomeny ----------
+function drawer() {
+  const sup = (window.CSN_CONFIG || {}).support || "";
+  const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
+  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>CSN-koll</b><small>${S.user ? esc(S.user.email) : "Lokalt läge"}</small></div>
+  <div class="dsec">Fribelopp</div>
+  <details><summary>Så hittar du ditt fribelopp<span>+</span></summary><div>
+    <p>Fribeloppet är gränsen för hur stor inkomst du får ha under ett kalenderhalvår innan dina studiemedel påverkas. Det är personligt och beror bland annat på hur många veckor du har studiemedel.</p>
+    <p><b>1.</b> Titta i ditt beslut om studiemedel från CSN, där står beloppet.</p>
+    <p><b>2.</b> Eller logga in på CSN:s Mina sidor med BankID, Freja+ eller lösenord, eller i appen CSN Mina sidor, och öppna tjänsten som visar din inkomst och ditt fribelopp.</p>
+    <p><b>3.</b> Skriv in beloppet för rätt halvår under Inställningar.</p>
+    ${ext("https://www.csn.se/bidrag-och-lan/studiemedel/inkomst-och-fribelopp.html", "Om fribelopp på csn.se")}
+    ${ext("https://www.csn.se/om-webbplatsen/mina-sidor-och-e-tjanster.html", "CSN Mina sidor och appen")}
+    <button class="mi" data-nav="set" style="color:var(--pr);padding-left:0">Öppna Inställningar<span>›</span></button>
+  </div></details>
+  <details><summary>Saknar du lönespec?<span>+</span></summary><div><p>Redovisade månadsinkomster kan du se hos Skatteverket: logga in på Mina sidor, välj Skatter och sedan Mina inkomstuppgifter.</p>${ext("https://www.skatteverket.se/", "Skatteverket")}</div></details>
+  <div class="dsec">Hjälp</div>
+  <details><summary>Vanliga frågor<span>+</span></summary><div>
+    <p><b>Vilken inkomst räknas?</b><br>Appen summerar bruttolön efter utbetalningsdatum, alltså när pengarna betalades ut, inte när du jobbade. Kontrollera alltid hur CSN räknar för just dig.</p>
+    <p><b>Vad händer om jag går över?</b><br>Har du högre inkomst än fribeloppet får du mindre bidrag och lån. Meddela CSN så fort du vet att din inkomst ändras.</p>
+    <p><b>Synkas min data?</b><br>Ja, när du är inloggad syns samma data på alla dina enheter.</p>
+    <p><b>Hur raderar jag mitt konto?</b><br>Under Inställningar, längst ner under Konto.</p>
+  </div></details>
+  <div class="dsec">Support</div>
+  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("CSN-koll support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>e-post saknas</span></div>'}
+  <a class="mi" href="integritet.html" target="_blank">Integritetspolicy<span>›</span></a>
+  <details><summary>Om appen<span>+</span></summary><div><p>CSN-koll version 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
+  ${CLOUD && S.user ? '<div class="dsec">Konto</div><button class="mi" id="dlo">Logga ut<span>›</span></button>' : ""}
+  </aside>`;
+}
+function renderDrawer() { $("#dr").innerHTML = S.menu ? drawer() : ""; if (!S.menu) return;
+  $("#dbd").onclick = () => { S.menu = false; renderDrawer(); };
+  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { S.view = b.dataset.nav; S.menu = false; S.sheet = false; S.edit = null; render(); });
+  if ($("#dlo")) $("#dlo").onclick = async () => { await sb.auth.signOut(); S.user = null; S.items = []; S.menu = false; render(); };
+}
+$("#mb").onclick = () => { S.menu = true; renderDrawer(); };
+
 // ---------- Rendering & händelser ----------
 function render() {
   const nav = $("#nav");
   if (CLOUD && S.recover) {
-    nav.hidden = true;
+    nav.hidden = true; $("#mb").hidden = true;
     $("#app").innerHTML = '<h1>Nytt lösenord</h1><div class="card"><label>Nytt lösenord (minst 8 tecken)</label><input id="np" type="password" minlength="8" autocomplete="new-password"><div class="row"><button id="npb">Spara</button></div></div>';
     $("#npb").onclick = async () => { const v = $("#np").value; if (v.length < 8) return toast("Minst 8 tecken."); const r = await sb.auth.updateUser({password: v}); if (r.error) return toast(r.error.message); S.recover = false; toast("Lösenordet är ändrat"); await refresh(); };
     return;
   }
-  if (CLOUD && !S.user) { nav.hidden = true; $("#app").innerHTML = vAuth(); return bindAuth(); }
-  nav.hidden = false;
+  if (CLOUD && !S.user) { nav.hidden = true; $("#mb").hidden = true; S.menu = false; $("#dr").innerHTML = ""; $("#app").innerHTML = vAuth(); return bindAuth(); }
+  nav.hidden = false; $("#mb").hidden = false;
   const tabs = [["dash",'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',"Dashboard"],["inc",'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',"Inkomster"],["stat",'<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',"Statistik"],["set",'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',"Inställningar"]];
   nav.innerHTML = tabs.map(t => `<a data-v="${t[0]}" class="${S.view === t[0] ? "on" : ""}"><span>${t[1]}</span>${t[2]}</a>`).join("");
   $("#app").innerHTML = {dash:vDash, inc:vInc, stat:vStat, set:vSet}[S.view]();
-  bind();
+  bind(); renderDrawer();
   setTimeout(() => { const g = $("#gp"); if (g) g.style.strokeDasharray = g.dataset.p + " 100"; }, 40);
 }
 function bindAuth() {
