@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv">
-
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" href="./favicon-64.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="theme-color" content="#2646d8">
-
-  
-  
-  <head>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,8 +8,10 @@
 <meta name="apple-mobile-web-app-title" content="CSN-koll">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2646d8">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./favicon-64.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>CSN-koll</title>
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232646d8'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3Ekr%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#eef1f6;--card:#fff;--tx:#0e1b2c;--mu:#66748a;--bd:#e1e6ef;--pr:#2646d8;--prs:#e8edff;--on:#fff;--ok:#1f9d55;--wa:#e08a00;--er:#d93b3b;--r:22px;--f:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 @media(prefers-color-scheme:dark){:root{--bg:#090f1c;--card:#121b2e;--tx:#eaf0fb;--mu:#8fa0bb;--bd:#223049;--pr:#8aa2ff;--prs:#1a2748;--on:#0a1030}}
@@ -214,13 +208,22 @@ function vSet() {
   <div class="card"><h2>Varningsnivåer (%)</h2><small class="n">Sparas på den här enheten.</small><label>Närmar sig</label><input id="t1" type="number" min="1" max="99" value="${T.w1}"><label>Stark varning</label><input id="t2" type="number" min="1" max="99" value="${T.w2}"><div class="row"><button id="tsv">Spara nivåer</button></div></div>
   <div class="card"><h2>Data</h2><div class="row"><button class="sec" id="ecsv">Exportera CSV</button><button class="sec" id="ebk">Exportera backup</button><button class="sec" id="rbk">Återställ backup</button></div><input id="rf" type="file" accept=".json" hidden>
   <div class="row"><button class="dng" id="wipe">Radera all kontodata</button></div></div>
-  <div class="card"><h2>Konto</h2><small class="n"><a href="integritet.html" style="color:var(--pr)">Integritetspolicy</a></small><br><small class="n">${CLOUD ? "Molnsynk aktiv" + (S.user ? " · " + esc(S.user.email) : "") : "Lokalt läge: data finns bara i den här webbläsaren och synkas inte. Fyll i Supabase-uppgifterna i index.html för molnsynk."}</small>${CLOUD ? '<div class="row"><button class="sec" id="lo">Logga ut</button><button class="dng" id="dacc">Radera konto</button></div>' : ""}</div>`;
+  <div class="card"><h2>Konto</h2><small class="n"><a href="integritet.html" style="color:var(--pr)">Integritetspolicy</a></small><br><small class="n">${CLOUD ? "Molnsynk aktiv" + (S.user ? "<br>" + esc(S.user.email) + profileLines(S.user.user_metadata) : "") : "Lokalt läge: data finns bara i den här webbläsaren och synkas inte. Fyll i Supabase-uppgifterna i index.html för molnsynk."}</small>${CLOUD ? '<div class="row"><button class="sec" id="lo">Logga ut</button><button class="dng" id="dacc">Radera konto</button></div>' : ""}</div>`;
 }
 function vAuth() {
-  return `<h1>CSN-koll</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">Se hur mycket du kan tjäna innan fribeloppet tar slut.</p><div class="card"><h2>Logga in eller skapa konto</h2><form id="af"><label>E-post</label><input id="ae" type="email" required autocomplete="email"><label>Lösenord (minst 8 tecken)</label><input id="ap" type="password" minlength="8" required autocomplete="current-password">
-  <div class="row"><button type="submit" data-m="in">Logga in</button><button type="submit" class="sec" data-m="up">Skapa konto</button></div></form><div class="row"><button type="button" class="sec" id="fp">Glömt lösenord?</button></div><small class="n">Genom att skapa konto godkänner du <a href="integritet.html" style="color:var(--pr)">integritetspolicyn</a>.</small></div>`;
+  const up = S.authMode === "up";
+  return `<h1>${up ? "Skapa konto" : "CSN-koll"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
+  <div class="card"><form id="af">
+  ${up ? '<label>Namn</label><input id="an" required maxlength="80" autocomplete="name"><label>Ålder</label><input id="ag" required type="number" min="16" max="120" inputmode="numeric"><label>Telefonnummer</label><input id="ap2" required type="tel" maxlength="20" autocomplete="tel" placeholder="070 123 45 67">' : ""}
+  <label>E-post</label><input id="ae" type="email" required autocomplete="email">
+  <label>Lösenord${up ? " (minst 8 tecken)" : ""}</label><input id="ap" type="password" minlength="8" required autocomplete="${up ? "new-password" : "current-password"}">
+  ${up ? '<label style="display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--tx)"><input id="ac" type="checkbox" required style="width:22px;min-height:22px;-webkit-appearance:checkbox;appearance:auto;margin-top:2px;flex:none"><span>Jag godkänner <a href="integritet.html" target="_blank">integritetspolicyn</a>.</span></label>' : ""}
+  <div class="row"><button type="submit">${up ? "Skapa konto" : "Logga in"}</button></div></form>
+  <div class="row"><button type="button" class="sec" id="sw">${up ? "Har du redan ett konto? Logga in" : "Skapa konto"}</button></div>
+  ${up ? "" : '<div class="row"><button type="button" class="sec" id="fp">Glömt lösenord?</button></div>'}</div>`;
 }
-
+const sbErr = m => /invalid login/i.test(m) ? "Fel e-post eller lösenord." : /already registered/i.test(m) ? "E-postadressen används redan." : /password/i.test(m) && /least|short|weak/i.test(m) ? "Lösenordet är för svagt eller för kort." : m;
+const profileLines = md => md ? [["Namn", md.full_name], ["Ålder", md.age], ["Telefon", md.phone]].filter(x => x[1]).map(x => `<br>${x[0]}: ${esc(x[1])}`).join("") : "";
 // ---------- Arbetsgivarförslag & lönespecsavläsning ----------
 const emps = () => { const m = new Map(); [...S.items].sort((a, b) => b.paid_date.localeCompare(a.paid_date)).forEach(i => { const k = i.employer.trim().toLowerCase(); if (!m.has(k)) m.set(k, i); }); return [...m.values()]; };
 function sugg() {
@@ -308,7 +311,7 @@ async function scan(file) {
 function drawer() {
   const sup = (window.CSN_CONFIG || {}).support || "";
   const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
-  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>CSN-koll</b><small>${S.user ? esc(S.user.email) : "Lokalt läge"}</small></div>
+  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>CSN-koll</b><small>${S.user ? (S.user.user_metadata?.full_name ? esc(S.user.user_metadata.full_name) + "<br>" : "") + esc(S.user.email) : "Lokalt läge"}</small></div>
   <div class="dsec">Fribelopp</div>
   <details><summary>Så hittar du ditt fribelopp<span>+</span></summary><div>
     <p>Fribeloppet är gränsen för hur stor inkomst du får ha under ett kalenderhalvår innan dina studiemedel påverkas. Det är personligt och beror bland annat på hur många veckor du har studiemedel.</p>
@@ -359,15 +362,21 @@ function render() {
   setTimeout(() => { const g = $("#gp"); if (g) g.style.strokeDasharray = g.dataset.p + " 100"; }, 40);
 }
 function bindAuth() {
-  $("#fp").onclick = async () => { const em = $("#ae").value.trim(); if (!em) return toast("Skriv in din e-post först."); const r = await sb.auth.resetPasswordForEmail(em, {redirectTo: location.origin + location.pathname}); toast(r.error ? r.error.message : "Vi har skickat en länk för nytt lösenord."); };
-  let mode = "in";
-  document.querySelectorAll("#af button").forEach(b => b.onclick = () => mode = b.dataset.m);
+  $("#sw").onclick = () => { S.authMode = S.authMode === "up" ? "in" : "up"; render(); };
+  if ($("#fp")) $("#fp").onclick = async () => { const em = $("#ae").value.trim(); if (!em) return toast("Skriv in din e-post först."); const r = await sb.auth.resetPasswordForEmail(em, {redirectTo: location.origin + location.pathname}); toast(r.error ? sbErr(r.error.message) : "Vi har skickat en länk för nytt lösenord."); };
   $("#af").onsubmit = async ev => {
     ev.preventDefault();
-    const cred = {email:$("#ae").value.trim(), password:$("#ap").value};
-    const r = mode === "up" ? await sb.auth.signUp(cred) : await sb.auth.signInWithPassword(cred);
-    if (r.error) return toast(r.error.message);
-    if (!r.data.session) return toast("Kontot skapat. Bekräfta e-posten om Supabase kräver det, logga sedan in.");
+    const up = S.authMode === "up", cred = {email: $("#ae").value.trim(), password: $("#ap").value};
+    if (up) {
+      const name = $("#an").value.trim(), age = Number($("#ag").value), phone = $("#ap2").value.trim(), digits = phone.replace(/\D/g, "");
+      if (name.length < 2) return toast("Skriv ditt namn.");
+      if (!Number.isInteger(age) || age < 16 || age > 120) return toast("Ange en giltig ålder (16 år eller äldre).");
+      if (!/^\+?[\d\s\-()]+$/.test(phone) || digits.length < 7 || digits.length > 15) return toast("Ange ett giltigt telefonnummer.");
+      cred.options = {data: {full_name: name, age, phone}};
+    }
+    const r = up ? await sb.auth.signUp(cred) : await sb.auth.signInWithPassword(cred);
+    if (r.error) return toast(sbErr(r.error.message));
+    if (!r.data.session) { S.authMode = "in"; render(); return toast("Kontot är skapat. Bekräfta din e-post om du fått ett mejl och logga sedan in."); }
     S.user = r.data.session.user; await refresh(); startSync();
   };
 }
