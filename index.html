@@ -19,6 +19,8 @@ body{font:1rem/1.45 var(--f);background:var(--bg);color:var(--tx);padding-top:en
 main{max-width:760px;margin:0 auto;padding:14px 16px calc(130px + env(safe-area-inset-bottom))}
 h1{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;margin:.3rem 0 1rem}h2{font-size:1.05rem;font-weight:700;margin:0 0 .6rem}
 a{color:var(--pr)}small.n{color:var(--mu)}
+body.in main h1{padding-left:58px;min-height:46px;display:flex;align-items:center;margin-top:0}
+main{padding-top:14px}
 .card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:14px;min-width:0;box-shadow:0 1px 0 var(--bd)}
 label{display:block;font-size:.82rem;color:var(--mu);margin:12px 0 5px;font-weight:600}
 input,select,textarea{width:100%;min-width:0;max-width:100%;min-height:48px;font:inherit;padding:12px 14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);-webkit-appearance:none;appearance:none}
@@ -58,14 +60,14 @@ details summary{font-weight:700;cursor:pointer}details small{display:block;margi
 .cols{display:flex;align-items:flex-end;gap:8px;height:150px}.cols div{flex:1;text-align:center;font-size:.72rem;color:var(--mu);cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
 .cols i{display:block;background:var(--prs);border-radius:10px 10px 4px 4px;min-height:4px;transition:background .2s}.cols div.sel{color:var(--tx);font-weight:700}.cols div.sel i{background:var(--pr)}
 .read{text-align:center;padding:12px;border-radius:14px;background:var(--bg);margin-bottom:12px}
-nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;background:var(--card);border-radius:26px;padding:6px;box-shadow:0 10px 30px rgba(10,20,50,.18);z-index:5}
-nav[hidden]{display:none}nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:20px;color:var(--mu);font-size:.68rem;font-weight:600;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;background:var(--card);padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--bd),0 -8px 24px rgba(10,20,50,.08);z-index:5}
+nav[hidden]{display:none}nav a{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:20px;color:var(--mu);font-size:.68rem;font-weight:600;cursor:pointer}
 nav a span{display:flex}nav a.on{background:var(--prs);color:var(--pr)}nav svg{width:22px;height:22px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:9}
-#mb{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--tx);padding:0;box-shadow:0 2px 12px rgba(10,20,50,.14);z-index:6;display:flex;align-items:center;justify-content:center}
+#mb{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--tx);padding:0;box-shadow:0 2px 12px rgba(10,20,50,.14);z-index:6;display:flex;align-items:center;justify-content:center}
 #mb[hidden]{display:none}#mb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
-#dr .bdp{z-index:8}.drawer{position:fixed;top:0;right:0;bottom:0;width:min(88vw,370px);background:var(--card);z-index:9;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow:auto;box-shadow:-10px 0 40px rgba(5,10,25,.25);animation:slide .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes slide{from{transform:translateX(100%)}}
+#dr .bdp{z-index:8}.drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,370px);background:var(--card);z-index:9;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow:auto;box-shadow:10px 0 40px rgba(5,10,25,.25);animation:slide .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(-100%)}}
 .dh{margin:0 4px 6px}.dh b{display:block;font-size:1.35rem;letter-spacing:-.02em}.dh small{color:var(--mu)}
 .dsec{color:var(--mu);font-size:.82rem;font-weight:700;margin:20px 6px 6px}
 .mi,.drawer summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 12px;border-radius:14px;color:var(--tx);text-decoration:none;font-weight:600;cursor:pointer;list-style:none}
@@ -335,13 +337,13 @@ $("#mb").onclick = () => { S.menu = true; renderDrawer(); };
 function render() {
   const nav = $("#nav");
   if (CLOUD && S.recover) {
-    nav.hidden = true; $("#mb").hidden = true;
+    nav.hidden = true; $("#mb").hidden = true; document.body.classList.remove("in");
     $("#app").innerHTML = '<h1>Nytt lösenord</h1><div class="card"><label>Nytt lösenord (minst 8 tecken)</label><input id="np" type="password" minlength="8" autocomplete="new-password"><div class="row"><button id="npb">Spara</button></div></div>';
     $("#npb").onclick = async () => { const v = $("#np").value; if (v.length < 8) return toast("Minst 8 tecken."); const r = await sb.auth.updateUser({password: v}); if (r.error) return toast(r.error.message); S.recover = false; toast("Lösenordet är ändrat"); await refresh(); };
     return;
   }
-  if (CLOUD && !S.user) { nav.hidden = true; $("#mb").hidden = true; S.menu = false; $("#dr").innerHTML = ""; $("#app").innerHTML = vAuth(); return bindAuth(); }
-  nav.hidden = false; $("#mb").hidden = false;
+  if (CLOUD && !S.user) { nav.hidden = true; $("#mb").hidden = true; document.body.classList.remove("in"); S.menu = false; $("#dr").innerHTML = ""; $("#app").innerHTML = vAuth(); return bindAuth(); }
+  nav.hidden = false; $("#mb").hidden = false; document.body.classList.add("in");
   const tabs = [["dash",'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',"Dashboard"],["inc",'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',"Inkomster"],["stat",'<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',"Statistik"],["set",'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',"Inställningar"]];
   nav.innerHTML = tabs.map(t => `<a data-v="${t[0]}" class="${S.view === t[0] ? "on" : ""}"><span>${t[1]}</span>${t[2]}</a>`).join("");
   $("#app").innerHTML = {dash:vDash, inc:vInc, stat:vStat, set:vSet}[S.view]();
