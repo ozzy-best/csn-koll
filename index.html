@@ -307,7 +307,7 @@ async function scan(file) {
 // ---------- Sidomeny ----------
 function drawer() {
   const sup = (window.CSN_CONFIG || {}).support || "";
-  const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="support@csn.se">${t}<span>↗</span></a>`;
+  const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
   return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>CSN-koll</b><small>${S.user ? esc(S.user.email) : "Lokalt läge"}</small></div>
   <div class="dsec">Fribelopp</div>
   <details><summary>Så hittar du ditt fribelopp<span>+</span></summary><div>
@@ -328,7 +328,7 @@ function drawer() {
     <p><b>Hur raderar jag mitt konto?</b><br>Under Inställningar, längst ner under Konto.</p>
   </div></details>
   <div class="dsec">Support</div>
-  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("CSN-koll support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>e-post saknas</span></div>'}
+  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("CSN-koll support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@csnkoll.se</span></div>'}
   <a class="mi" href="integritet.html" target="_blank">Integritetspolicy<span>›</span></a>
   <details><summary>Om appen<span>+</span></summary><div><p>CSN-koll version 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
   ${CLOUD && S.user ? '<div class="dsec">Konto</div><button class="mi" id="dlo">Logga ut<span>›</span></button>' : ""}
