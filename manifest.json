@@ -1,7 +1,7 @@
 
 {
-  "name": "CSN-koll",
-  "short_name": "CSN-koll",
+  "name": "Klyra",
+  "short_name": "Klyra",
   "description": "Håll koll på dina inkomster och ditt CSN-fribelopp.",
   "start_url": "./index.html",
   "scope": "./",
