@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Klyra">
+<meta name="apple-mobile-web-app-title" content="Fribel">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2646d8">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./favicon-64.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>Klyra</title>
+<title>Fribel</title>
 <style>
 :root{--bg:#eef1f6;--card:#fff;--tx:#0e1b2c;--mu:#66748a;--bd:#e1e6ef;--pr:#2646d8;--prs:#e8edff;--on:#fff;--ok:#1f9d55;--wa:#e08a00;--er:#d93b3b;--r:22px;--f:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 @media(prefers-color-scheme:dark){:root{--bg:#090f1c;--card:#121b2e;--tx:#eaf0fb;--mu:#8fa0bb;--bd:#223049;--pr:#8aa2ff;--prs:#1a2748;--on:#0a1030}}
@@ -116,7 +116,7 @@ if (SUPABASE_URL) { const l = document.createElement("link"); l.rel = "preconnec
 const SB_SRC = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"];
 async function loadSb() { for (const src of SB_SRC) { if (window.supabase) break; try { await loadJS(src); } catch (e) {} } return !!window.supabase; }
 const fullName = md => (md && (md.first_name || md.last_name)) ? [md.first_name, md.last_name].filter(Boolean).join(" ") : ((md && md.full_name) || "");
-const clearCache = () => Object.keys(localStorage).filter(k => k.startsWith("klyra_cache_")).forEach(k => localStorage.removeItem(k));
+const clearCache = () => Object.keys(localStorage).filter(k => k.startsWith("Fribel_cache_")).forEach(k => localStorage.removeItem(k));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kr = n => new Intl.NumberFormat("sv-SE", {style:"currency", currency:"SEK"}).format(n);
@@ -138,7 +138,7 @@ const DB = {
       const [a, b] = await Promise.all([sb.from("incomes").select("*").order("paid_date", {ascending:false}), sb.from("limits").select("*")]);
       if (a.error) throw a.error; if (b.error) throw b.error;
       S.items = a.data; S.limits = {}; b.data.forEach(l => S.limits[l.year + "-" + l.half] = Number(l.amount));
-      if (S.user) try { localStorage.setItem("klyra_cache_" + S.user.id, JSON.stringify({items: S.items, limits: S.limits})); } catch (e) {}
+      if (S.user) try { localStorage.setItem("Fribel_cache_" + S.user.id, JSON.stringify({items: S.items, limits: S.limits})); } catch (e) {}
     } else { S.items = lget("csn_items"); S.limits = lget("csn_limits"); }
   },
   async save(it) {
@@ -280,7 +280,7 @@ function vSettings() {
 }
 function vAuth() {
   const up = S.authMode === "up";
-  return `<h1>${up ? "Skapa konto" : "Klyra"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
+  return `<h1>${up ? "Skapa konto" : "Fribel"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
   <div class="card"><form id="af">
   ${up ? '<div class="two"><div><label>Förnamn</label><input id="an" required maxlength="40" autocomplete="given-name"></div><div><label>Efternamn</label><input id="al" required maxlength="40" autocomplete="family-name"></div></div><label>Ålder</label><input id="ag" required type="number" min="16" max="120" inputmode="numeric"><label>Telefonnummer</label><input id="ap2" required type="tel" maxlength="20" autocomplete="tel" placeholder="070 123 45 67">' : ""}
   <label>E-post</label><input id="ae" type="email" required autocomplete="email">
@@ -379,7 +379,7 @@ async function scan(file) {
 function drawer() {
   const sup = (window.CSN_CONFIG || {}).support || "";
   const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
-  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>Klyra</b><small>${S.user ? "Inloggad" : "Lokalt läge"}</small></div>
+  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>Fribel</b><small>${S.user ? "Inloggad" : "Lokalt läge"}</small></div>
   <div class="dsec">Fribelopp</div>
   <details><summary>Så hittar du ditt fribelopp<span>+</span></summary><div>
     <p>Fribeloppet är gränsen för hur stor inkomst du får ha under ett kalenderhalvår innan dina studiemedel påverkas. Det är personligt och beror bland annat på hur många veckor du har studiemedel.</p>
@@ -399,9 +399,9 @@ function drawer() {
     <p><b>Hur raderar jag mitt konto?</b><br>Under Mitt konto, tryck på din profil högst upp och välj Radera kontot helt.</p>
   </div></details>
   <div class="dsec">Support</div>
-  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("Klyra support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@csnkoll.se</span></div>'}
+  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("Fribel support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@fribel.se</span></div>'}
   <a class="mi" href="integritet.html" target="_blank">Integritetspolicy<span>›</span></a>
-  <details><summary>Om appen<span>+</span></summary><div><p>Klyra version 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
+  <details><summary>Om appen<span>+</span></summary><div><p>Fribel version 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
   ${CLOUD && S.user ? '<div class="dsec">Konto</div><button class="mi" id="dlo">Logga ut<span>›</span></button>' : ""}
   </aside>`;
 }
@@ -479,8 +479,8 @@ function bind() {
   if (S.view === "set") {
     if ($("#sls")) $("#sls").onclick = async () => { const v = Number($("#sl").value); if (!(v >= 0) || $("#sl").value === "") return toast("Ange ett giltigt belopp."); try { await DB.setLimit(S.year, S.half, v); await refresh(); toast("Sparat"); } catch (e) { toast("Fel: " + e.message); } };
     if ($("#tsv")) $("#tsv").onclick = () => { const a = +$("#t1").value, b = +$("#t2").value; if (!(a > 0 && b > a && b < 100)) return toast("Första nivån måste vara lägre än den andra (under 100)."); T = {w1:a, w2:b}; localStorage.setItem("csn_t", JSON.stringify(T)); toast("Sparat"); };
-    if ($("#ecsv")) $("#ecsv").onclick = () => dl("klyra.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
-    if ($("#ebk")) $("#ebk").onclick = () => dl("klyra-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
+    if ($("#ecsv")) $("#ecsv").onclick = () => dl("Fribel.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
+    if ($("#ebk")) $("#ebk").onclick = () => dl("Fribel-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
     if ($("#rbk")) $("#rbk").onclick = () => $("#rf").click();
     if ($("#rf")) $("#rf").onchange = async e => {
       try {
@@ -522,7 +522,7 @@ function bind() {
     if ($("#tosett")) $("#tosett").onclick = () => { S.sub = "settings"; render(); scrollTo(0, 0); };
     if ($("#bk")) $("#bk").onclick = () => { S.sub = ""; render(); scrollTo(0, 0); };
     if ($("#hlp")) $("#hlp").onclick = () => { S.menu = true; renderDrawer(); };
-    if ($("#sup")) $("#sup").onclick = () => { const sp = (window.CSN_CONFIG || {}).support; if (sp) location.href = "mailto:" + sp + "?subject=" + encodeURIComponent("Klyra support"); else toast("Supportadressen är inte inställd ännu."); };
+    if ($("#sup")) $("#sup").onclick = () => { const sp = (window.CSN_CONFIG || {}).support; if (sp) location.href = "mailto:" + sp + "?subject=" + encodeURIComponent("Fribel support"); else toast("Supportadressen är inte inställd ännu."); };
   }
 }
 function dl(name, type, txt) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type})); a.download = name; a.click(); }
@@ -531,10 +531,10 @@ let synced = false;
 function startSync() { if (synced) return; synced = true; sb.channel("sync").on("postgres_changes", {event:"*", schema:"public", table:"incomes"}, refresh).on("postgres_changes", {event:"*", schema:"public", table:"limits"}, refresh).subscribe(); }
 function stored() { try { const k = Object.keys(localStorage).find(k => /^sb-.+-auth-token$/.test(k)); const v = k && JSON.parse(localStorage.getItem(k)); return v && v.user ? v : null; } catch (e) { return null; } }
 (async function init() {
-  $("#app").innerHTML = '<div class="splash"><b>Klyra</b><div class="spin"></div></div>';
+  $("#app").innerHTML = '<div class="splash"><b>Fribel</b><div class="spin"></div></div>';
   if (CLOUD) {
     const st0 = stored();
-    if (st0) { S.user = st0.user; try { const c = JSON.parse(localStorage.getItem("klyra_cache_" + st0.user.id) || "null"); if (c) { S.items = c.items; S.limits = c.limits; } } catch (e) {} render(); }
+    if (st0) { S.user = st0.user; try { const c = JSON.parse(localStorage.getItem("Fribel_cache_" + st0.user.id) || "null"); if (c) { S.items = c.items; S.limits = c.limits; } } catch (e) {} render(); }
     if (!(await loadSb())) { CLOUD = false; throw new Error("Kunde inte ladda inloggningsmodulen. Kontrollera internetanslutningen och försök igen."); }
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
     sb.auth.onAuthStateChange((ev, se) => {
