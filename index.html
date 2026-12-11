@@ -77,6 +77,14 @@ nav a span{display:flex}nav a.on{background:var(--prs);color:var(--pr)}nav svg{w
 button.mi{width:100%;background:transparent;color:var(--tx);box-shadow:none;font:inherit;font-weight:600;text-align:left;padding:13px 12px}
 .drawer details[open]{background:var(--bg);border-radius:14px}.drawer details>div{padding:2px 14px 12px;font-size:.92rem;line-height:1.5}.drawer details p{margin:.45rem 0}
 .drawer details .mi{padding:11px 0;color:var(--pr)}
+.dlg-bd{position:fixed;inset:0;background:rgba(5,10,25,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+.dlg{background:var(--card);border-radius:26px;padding:24px 22px 20px;max-width:380px;width:100%;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+.dlg h3{margin:0 0 6px;font-size:1.2rem}.dlg p{margin:0;color:var(--mu)}@keyframes pop{from{transform:scale(.94);opacity:0}}
+button:disabled{opacity:.4;cursor:default}
+.lr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:15px 2px;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--bd);border-radius:0;font:inherit;font-weight:600;text-align:left;box-shadow:none;text-decoration:none;cursor:pointer}
+.lr:last-child{border-bottom:0}.lr i{font-style:normal;color:var(--mu);font-weight:400}.lr.d{color:var(--er)}.lr:active{opacity:.6}
+.st{display:block;margin:2px 0 6px;color:var(--mu);font-size:.88rem}.st b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin-top:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -202,13 +210,36 @@ function vStat() {
   <div class="card"><h2>Per arbetsgivare</h2>${Object.entries(emp).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="item"><b>${esc(k)}</b><span>${kr(v)}</span></div>`).join("") || "<small class='n'>Ingen data i perioden.</small>"}</div>
   <div class="card"><h2>Nyckeltal</h2><div class="item"><span>Snitt per inkomst</span><b>${c.inP.length ? kr(c.sum / c.inP.length) : "–"}</b></div><div class="item"><span>Använt</span><b>${pc(c.used)}</b></div><div class="item"><span>Kvar</span><b>${kr(c.rest)}</b></div></div>`;
 }
+function ask({title, text, ok = "Bekräfta", danger = false, word = ""}) {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "dlg-bd";
+    d.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text || "")}</p>${word ? `<label>Skriv ${esc(word)} för att bekräfta</label><input id="dw" autocomplete="off" autocapitalize="characters">` : ""}<div class="row"><button class="sec" id="dn">Avbryt</button><button class="${danger ? "dng" : ""}" id="dy" ${word ? "disabled" : ""}>${esc(ok)}</button></div></div>`;
+    document.body.append(d);
+    const done = v => { d.remove(); res(v); };
+    $("#dn").onclick = () => done(false); d.onclick = e => { if (e.target === d) done(false); }; $("#dy").onclick = () => done(true);
+    if (word) $("#dw").oninput = e => { $("#dy").disabled = e.target.value.trim().toUpperCase() !== word; };
+  });
+}
+const lr = (id, t, d) => `<button class="lr ${d ? "d" : ""}" id="${id}"><span>${t}</span><i>›</i></button>`;
+function manageSheet() {
+  const md = S.user?.user_metadata || {};
+  return `<div class="bdp open" id="bdp"></div><div class="sheet open"><div class="grab"></div><h2>Hantera konto</h2>
+  <div class="dsec">Dina uppgifter</div>
+  <form id="pf"><label>Namn</label><input id="pn" required maxlength="80" autocomplete="name" value="${esc(md.full_name)}"><div class="two"><div><label>Ålder</label><input id="pg" required type="number" min="16" max="120" inputmode="numeric" value="${esc(md.age)}"></div><div><label>Telefon</label><input id="pt" required type="tel" maxlength="20" autocomplete="tel" value="${esc(md.phone)}"></div></div>
+  <div class="row"><button type="submit">Spara ändringar</button></div></form>
+  <div class="dsec">Lösenord</div>
+  <form id="pw"><label>Nytt lösenord (minst 8 tecken)</label><input id="pw1" type="password" minlength="8" autocomplete="new-password"><div class="row"><button type="submit" class="sec">Byt lösenord</button></div></form>
+  <div class="dsec">Radera</div>
+  ${lr("wipe", "Radera all data (behåll kontot)", 1)}${lr("dacc", "Radera kontot helt", 1)}
+  <div class="row"><button class="sec" id="mclose">Stäng</button></div></div>`;
+}
 function vSet() {
   return `<h1>Inställningar</h1>${picker()}<div class="card"><h2>Fribelopp ${S.half === 1 ? "jan–jun" : "jul–dec"} ${S.year}</h2>
   <input id="sl" type="number" min="0" step="0.01" inputmode="decimal" value="${S.limits[S.year + "-" + S.half] ?? ""}" placeholder="t.ex. 126149"><div class="row"><button id="sls">Spara fribelopp</button></div></div>
-  <div class="card"><h2>Varningsnivåer (%)</h2><small class="n">Sparas på den här enheten.</small><label>Närmar sig</label><input id="t1" type="number" min="1" max="99" value="${T.w1}"><label>Stark varning</label><input id="t2" type="number" min="1" max="99" value="${T.w2}"><div class="row"><button id="tsv">Spara nivåer</button></div></div>
-  <div class="card"><h2>Data</h2><div class="row"><button class="sec" id="ecsv">Exportera CSV</button><button class="sec" id="ebk">Exportera backup</button><button class="sec" id="rbk">Återställ backup</button></div><input id="rf" type="file" accept=".json" hidden>
-  <div class="row"><button class="dng" id="wipe">Radera all kontodata</button></div></div>
-  <div class="card"><h2>Konto</h2><small class="n"><a href="integritet.html" style="color:var(--pr)">Integritetspolicy</a></small><br><small class="n">${CLOUD ? "Molnsynk aktiv" + (S.user ? "<br>" + esc(S.user.email) + profileLines(S.user.user_metadata) : "") : "Lokalt läge: data finns bara i den här webbläsaren och synkas inte. Fyll i Supabase-uppgifterna i index.html för molnsynk."}</small>${CLOUD ? '<div class="row"><button class="sec" id="lo">Logga ut</button><button class="dng" id="dacc">Radera konto</button></div>' : ""}</div>`;
+  <div class="card"><h2>Varningsnivåer</h2><small class="n">Procent av fribeloppet. Sparas på den här enheten.</small><div class="two"><div><label>Närmar sig</label><input id="t1" type="number" min="1" max="99" value="${T.w1}"></div><div><label>Stark varning</label><input id="t2" type="number" min="1" max="99" value="${T.w2}"></div></div><div class="row"><button id="tsv" class="sec">Spara nivåer</button></div></div>
+  <div class="card"><h2>Data</h2><input id="rf" type="file" accept=".json" hidden>${lr("ecsv", "Exportera CSV")}${lr("ebk", "Exportera backup")}${lr("rbk", "Återställ backup")}${CLOUD ? "" : lr("wipe", "Radera all data", 1)}</div>
+  <div class="card"><h2>Konto</h2><small class="st">${CLOUD ? "<b>●</b> Molnsynk aktiv" : "Lokalt läge: datan finns bara i den här webbläsaren och synkas inte."}</small>${CLOUD ? lr("mng", "Hantera konto") : ""}<a class="lr" href="integritet.html" target="_blank"><span>Integritetspolicy</span><i>›</i></a>${CLOUD ? lr("lo", "Logga ut") : ""}</div>
+  ${CLOUD && S.manage ? manageSheet() : ""}`;
 }
 function vAuth() {
   const up = S.authMode === "up";
@@ -311,7 +342,7 @@ async function scan(file) {
 function drawer() {
   const sup = (window.CSN_CONFIG || {}).support || "";
   const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
-  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>Klyra</b><small>${S.user ? (S.user.user_metadata?.full_name ? esc(S.user.user_metadata.full_name) + "<br>" : "") + esc(S.user.email) : "Lokalt läge"}</small></div>
+  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>Klyra</b><small>${S.user ? "Inloggad" : "Lokalt läge"}</small></div>
   <div class="dsec">Fribelopp</div>
   <details><summary>Så hittar du ditt fribelopp<span>+</span></summary><div>
     <p>Fribeloppet är gränsen för hur stor inkomst du får ha under ett kalenderhalvår innan dina studiemedel påverkas. Det är personligt och beror bland annat på hur många veckor du har studiemedel.</p>
@@ -331,9 +362,9 @@ function drawer() {
     <p><b>Hur raderar jag mitt konto?</b><br>Under Inställningar, längst ner under Konto.</p>
   </div></details>
   <div class="dsec">Support</div>
-  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("Klyrasupport")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@csnkoll.se</span></div>'}
+  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("Klyra support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@csnkoll.se</span></div>'}
   <a class="mi" href="integritet.html" target="_blank">Integritetspolicy<span>›</span></a>
-  <details><summary>Om appen<span>+</span></summary><div><p>Klyraversion 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
+  <details><summary>Om appen<span>+</span></summary><div><p>Klyra version 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
   ${CLOUD && S.user ? '<div class="dsec">Konto</div><button class="mi" id="dlo">Logga ut<span>›</span></button>' : ""}
   </aside>`;
 }
@@ -381,12 +412,12 @@ function bindAuth() {
   };
 }
 function bind() {
-  document.querySelectorAll("nav a").forEach(a => a.onclick = () => { S.view = a.dataset.v; S.edit = null; S.sheet = false; render(); });
+  document.querySelectorAll("nav a").forEach(a => a.onclick = () => { S.view = a.dataset.v; S.edit = null; S.sheet = false; S.manage = false; render(); });
   if ($("#py")) $("#py").onchange = e => { S.year = +e.target.value; S.sel = -1; render(); };
   document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { S.half = +b.dataset.h; S.sel = -1; render(); });
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.view = b.dataset.go; S.sheet = true; S.edit = null; render(); });
   if ($("#add")) $("#add").onclick = () => { S.sheet = true; S.edit = null; render(); };
-  if ($("#bdp")) $("#bdp").onclick = () => { S.sheet = false; S.edit = null; render(); };
+  if ($("#bdp")) $("#bdp").onclick = () => { S.sheet = false; S.edit = null; S.manage = false; render(); };
   document.querySelectorAll(".cols [data-m]").forEach(b => b.onclick = () => { S.sel = +b.dataset.m; render(); });
   if ($("#f")) {
     $("#f").onsubmit = async ev => {
@@ -404,7 +435,7 @@ function bind() {
     $("#fm").onchange = e => { S.fm = e.target.value; render(); }; $("#fclr").onclick = () => { S.fm = ""; render(); };
     document.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { S.edit = b.dataset.e; render(); scrollTo(0, 0); });
     document.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => {
-      if (!confirm("Ta bort inkomsten?")) return;
+      if (!await ask({title: "Ta bort inkomsten?", text: "Det går inte att ångra.", ok: "Ta bort", danger: true})) return;
       try { await DB.del(b.dataset.d); await refresh(); } catch (e) { toast("Fel: " + e.message); }
     });
   }
@@ -417,19 +448,34 @@ function bind() {
     $("#rf").onchange = async e => {
       try {
         const j = JSON.parse(await e.target.files[0].text());
-        if (!Array.isArray(j.items) || !confirm(`Lägga till ${j.items.length} inkomster från backupen?`)) return;
+        if (!Array.isArray(j.items)) throw new Error("bad"); if (!await ask({title: "Återställ backup?", text: `${j.items.length} inkomster läggs till i ditt konto.`, ok: "Återställ"})) return;
         for (const i of j.items) { if (!(Number(i.amount) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(i.paid_date)) continue; await DB.save({employer:String(i.employer || "").slice(0, 80), amount:Number(i.amount), paid_date:i.paid_date, category:i.category || "", description:i.description || ""}); }
         for (const [k, v] of Object.entries(j.limits || {})) { const [y, h] = k.split("-"); await DB.setLimit(+y, +h, Number(v)); }
         await refresh(); toast("Backup återställd");
       } catch (err) { toast("Ogiltig backupfil"); }
     };
-    $("#wipe").onclick = async () => { if (!confirm("Radera ALL data permanent?") || prompt('Skriv RADERA för att bekräfta') !== "RADERA") return; try { await DB.wipe(); await refresh(); toast("Allt raderat"); } catch (e) { toast("Fel: " + e.message); } };
+    if ($("#wipe")) $("#wipe").onclick = async () => {
+      if (!await ask({title: "Radera all data?", text: "Alla inkomster och fribelopp raderas permanent.", ok: "Radera allt", danger: true, word: "RADERA"})) return;
+      try { await DB.wipe(); S.manage = false; await refresh(); toast("Allt raderat"); } catch (e) { toast("Fel: " + e.message); }
+    };
     if ($("#dacc")) $("#dacc").onclick = async () => {
-      if (!confirm("Radera ditt konto och ALL data permanent? Det går inte att ångra.") || prompt("Skriv RADERA för att bekräfta") !== "RADERA") return;
+      if (!await ask({title: "Radera kontot helt?", text: "Ditt konto och all din data raderas permanent. Det går inte att ångra.", ok: "Radera konto", danger: true, word: "RADERA"})) return;
       const r = await sb.rpc("delete_my_account"); if (r.error) return toast("Kunde inte radera: " + r.error.message);
-      await sb.auth.signOut(); S.user = null; S.items = []; render(); toast("Kontot är raderat");
+      await sb.auth.signOut(); S.user = null; S.items = []; S.manage = false; render(); toast("Kontot är raderat");
     };
     if ($("#lo")) $("#lo").onclick = async () => { await sb.auth.signOut(); S.user = null; S.items = []; render(); };
+    if ($("#mng")) $("#mng").onclick = () => { S.manage = true; render(); };
+    if ($("#mclose")) $("#mclose").onclick = () => { S.manage = false; render(); };
+    if ($("#pf")) $("#pf").onsubmit = async ev => {
+      ev.preventDefault();
+      const name = $("#pn").value.trim(), age = Number($("#pg").value), phone = $("#pt").value.trim(), digits = phone.replace(/\D/g, "");
+      if (name.length < 2) return toast("Skriv ditt namn.");
+      if (!Number.isInteger(age) || age < 16 || age > 120) return toast("Ange en giltig ålder (16 år eller äldre).");
+      if (!/^\+?[\d\s\-()]+$/.test(phone) || digits.length < 7 || digits.length > 15) return toast("Ange ett giltigt telefonnummer.");
+      const r = await sb.auth.updateUser({data: {full_name: name, age, phone}});
+      if (r.error) return toast(sbErr(r.error.message)); S.user = r.data.user; toast("Uppgifterna är sparade");
+    };
+    if ($("#pw")) $("#pw").onsubmit = async ev => { ev.preventDefault(); const v = $("#pw1").value; if (v.length < 8) return toast("Minst 8 tecken."); const r = await sb.auth.updateUser({password: v}); if (r.error) return toast(sbErr(r.error.message)); $("#pw1").value = ""; toast("Lösenordet är ändrat"); };
   }
 }
 function dl(name, type, txt) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type})); a.download = name; a.click(); }
