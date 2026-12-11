@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CSN-koll">
+<meta name="apple-mobile-web-app-title" content="Klyra">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2646d8">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./favicon-64.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>CSN-koll</title>
+<title>Klyra</title>
 <style>
 :root{--bg:#eef1f6;--card:#fff;--tx:#0e1b2c;--mu:#66748a;--bd:#e1e6ef;--pr:#2646d8;--prs:#e8edff;--on:#fff;--ok:#1f9d55;--wa:#e08a00;--er:#d93b3b;--r:22px;--f:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 @media(prefers-color-scheme:dark){:root{--bg:#090f1c;--card:#121b2e;--tx:#eaf0fb;--mu:#8fa0bb;--bd:#223049;--pr:#8aa2ff;--prs:#1a2748;--on:#0a1030}}
@@ -212,7 +212,7 @@ function vSet() {
 }
 function vAuth() {
   const up = S.authMode === "up";
-  return `<h1>${up ? "Skapa konto" : "CSN-koll"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
+  return `<h1>${up ? "Skapa konto" : "Fribel"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
   <div class="card"><form id="af">
   ${up ? '<label>Namn</label><input id="an" required maxlength="80" autocomplete="name"><label>Ålder</label><input id="ag" required type="number" min="16" max="120" inputmode="numeric"><label>Telefonnummer</label><input id="ap2" required type="tel" maxlength="20" autocomplete="tel" placeholder="070 123 45 67">' : ""}
   <label>E-post</label><input id="ae" type="email" required autocomplete="email">
@@ -311,7 +311,7 @@ async function scan(file) {
 function drawer() {
   const sup = (window.CSN_CONFIG || {}).support || "";
   const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
-  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>CSN-KOLL</b><small>${S.user ? (S.user.user_metadata?.full_name ? esc(S.user.user_metadata.full_name) + "<br>" : "") + esc(S.user.email) : "Lokalt läge"}</small></div>
+  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>Klyra</b><small>${S.user ? (S.user.user_metadata?.full_name ? esc(S.user.user_metadata.full_name) + "<br>" : "") + esc(S.user.email) : "Lokalt läge"}</small></div>
   <div class="dsec">Fribelopp</div>
   <details><summary>Så hittar du ditt fribelopp<span>+</span></summary><div>
     <p>Fribeloppet är gränsen för hur stor inkomst du får ha under ett kalenderhalvår innan dina studiemedel påverkas. Det är personligt och beror bland annat på hur många veckor du har studiemedel.</p>
@@ -331,9 +331,9 @@ function drawer() {
     <p><b>Hur raderar jag mitt konto?</b><br>Under Inställningar, längst ner under Konto.</p>
   </div></details>
   <div class="dsec">Support</div>
-  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("CSN-koll support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@csnkoll.se</span></div>'}
+  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("Klyrasupport")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@csnkoll.se</span></div>'}
   <a class="mi" href="integritet.html" target="_blank">Integritetspolicy<span>›</span></a>
-  <details><summary>Om appen<span>+</span></summary><div><p>CSN-koll version 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
+  <details><summary>Om appen<span>+</span></summary><div><p>Klyraversion 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
   ${CLOUD && S.user ? '<div class="dsec">Konto</div><button class="mi" id="dlo">Logga ut<span>›</span></button>' : ""}
   </aside>`;
 }
@@ -411,8 +411,8 @@ function bind() {
   if ($("#sls")) {
     $("#sls").onclick = async () => { const v = Number($("#sl").value); if (!(v >= 0) || $("#sl").value === "") return toast("Ange ett giltigt belopp."); try { await DB.setLimit(S.year, S.half, v); await refresh(); toast("Sparat"); } catch (e) { toast("Fel: " + e.message); } };
     $("#tsv").onclick = () => { const a = +$("#t1").value, b = +$("#t2").value; if (!(a > 0 && b > a && b < 100)) return toast("Första nivån måste vara lägre än den andra (under 100)."); T = {w1:a, w2:b}; localStorage.setItem("csn_t", JSON.stringify(T)); toast("Sparat"); };
-    $("#ecsv").onclick = () => dl("csn-koll.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
-    $("#ebk").onclick = () => dl("csn-koll-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
+    $("#ecsv").onclick = () => dl("Fribel.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
+    $("#ebk").onclick = () => dl("Fribel-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
     $("#rbk").onclick = () => $("#rf").click();
     $("#rf").onchange = async e => {
       try {
