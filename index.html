@@ -93,6 +93,8 @@ button:disabled{opacity:.4;cursor:default}
 .grp{padding:0;overflow:hidden}.sh{font-size:1.15rem;font-weight:800;margin:24px 4px 8px;letter-spacing:-.01em}
 .outl{width:100%;background:transparent;border:1.5px solid var(--pr);color:var(--pr);padding:15px;box-shadow:none;margin-top:22px}.ver{text-align:center;color:var(--mu);font-size:.82rem;margin:18px 0 0}
 .back{display:flex;align-items:center;gap:2px;background:transparent;color:var(--pr);padding:4px 2px;margin:-4px 0 12px;box-shadow:none}.back svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.big2{font-size:1.35rem;font-weight:800;margin:2px 0;letter-spacing:-.02em}
+.no{width:24px;height:24px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:.8rem;flex:none}.ar.ok .no{background:var(--ok);border-color:var(--ok);color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -110,13 +112,14 @@ document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preven
 const _C = window.CSN_CONFIG || {};   // värdena ligger i config.js
 const SUPABASE_URL = _C.url || "";
 const SUPABASE_ANON_KEY = _C.key || "";
+const SUPPORT = _C.support || "support@fribel.se";
 // =================================================================================
 let CLOUD = !!(SUPABASE_URL && SUPABASE_ANON_KEY), sb = null;
 if (SUPABASE_URL) { const l = document.createElement("link"); l.rel = "preconnect"; l.href = SUPABASE_URL; document.head.append(l); }
 const SB_SRC = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"];
 async function loadSb() { for (const src of SB_SRC) { if (window.supabase) break; try { await loadJS(src); } catch (e) {} } return !!window.supabase; }
 const fullName = md => (md && (md.first_name || md.last_name)) ? [md.first_name, md.last_name].filter(Boolean).join(" ") : ((md && md.full_name) || "");
-const clearCache = () => Object.keys(localStorage).filter(k => k.startsWith("Fribel_cache_")).forEach(k => localStorage.removeItem(k));
+const clearCache = () => Object.keys(localStorage).filter(k => k.startsWith("klyra_cache_")).forEach(k => localStorage.removeItem(k));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kr = n => new Intl.NumberFormat("sv-SE", {style:"currency", currency:"SEK"}).format(n);
@@ -125,6 +128,7 @@ const cents = v => Math.round(Number(v) * 100);
 const MON = ["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
 const now = new Date();
 const S = {items:[], limits:{}, year:now.getFullYear(), half:now.getMonth() < 6 ? 1 : 2, view:"dash", sub:"", sel:-1, sheet:false, menu:false, edit:null, fm:"", user:null};
+let WAGE = Number(localStorage.getItem("klyra_wage")) || 0;
 let T = JSON.parse(localStorage.getItem("csn_t") || '{"w1":70,"w2":85}');
 const halfOf = d => Number(d.slice(5,7)) <= 6 ? 1 : 2;
 const toast = m => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2500); };
@@ -138,7 +142,7 @@ const DB = {
       const [a, b] = await Promise.all([sb.from("incomes").select("*").order("paid_date", {ascending:false}), sb.from("limits").select("*")]);
       if (a.error) throw a.error; if (b.error) throw b.error;
       S.items = a.data; S.limits = {}; b.data.forEach(l => S.limits[l.year + "-" + l.half] = Number(l.amount));
-      if (S.user) try { localStorage.setItem("Fribel_cache_" + S.user.id, JSON.stringify({items: S.items, limits: S.limits})); } catch (e) {}
+      if (S.user) try { localStorage.setItem("klyra_cache_" + S.user.id, JSON.stringify({items: S.items, limits: S.limits})); } catch (e) {}
     } else { S.items = lget("csn_items"); S.limits = lget("csn_limits"); }
   },
   async save(it) {
@@ -158,7 +162,7 @@ const DB = {
     else { localStorage.removeItem("csn_items"); localStorage.removeItem("csn_limits"); }
   }
 };
-async function refresh() { try { await DB.load(); render(); } catch (e) { toast("Fel: " + e.message); } }
+async function refresh() { try { await DB.load(); render(); } catch (e) { toast(navigator.onLine ? "Fel: " + e.message : "Du är offline. Visar sparad data."); render(); } }
 
 // ---------- Beräkning ----------
 function calc() {
@@ -185,13 +189,26 @@ function picker() {
   const ys = []; for (let y = now.getFullYear() + 1; y >= now.getFullYear() - 5; y--) ys.push(y);
   return `<div class="seg"><select id="py">${ys.map(y => `<option ${y === S.year ? "selected" : ""}>${y}</option>`).join("")}</select><button class="${S.half === 1 ? "on" : ""}" data-h="1">Jan–jun</button><button class="${S.half === 2 ? "on" : ""}" data-h="2">Jul–dec</button></div>`;
 }
+function monthsLeft() { const st = (S.half - 1) * 6, en = st + 5, y = now.getFullYear(), m = now.getMonth(); if (S.year < y || (S.year === y && m > en)) return 0; if (S.year > y || m < st) return 6; return en - m + 1; }
+function tip(c) {
+  const ml = monthsLeft(); if (!(c.lim > 0) || ml === 0) return "";
+  if (c.rest <= 0) return '<div class="card"><small class="n">Utrymme framåt</small><div class="big2">Inget utrymme kvar</div></div>';
+  const pm = c.rest / ml;
+  return `<div class="card"><small class="n">Utrymme framåt</small><div class="big2">≈ ${kr0(pm)} per månad</div><small class="n">${ml} ${ml === 1 ? "månad" : "månader"} kvar i perioden. ${WAGE > 0 ? `Med ${kr0(WAGE)} i timlön motsvarar det ungefär ${Math.floor(c.rest / WAGE)} timmar totalt, ${Math.floor(pm / WAGE)} per månad.` : "Ange din timlön under Mitt konto, Inställningar för att se hur många timmar det motsvarar."}</small></div>`;
+}
+function onb(c) {
+  if (localStorage.getItem("klyra_onb") || (c.lim > 0 && S.items.length)) return "";
+  const st = (ok, t, id) => `<button class="ar ${ok ? "ok" : ""}" id="${id}"><span class="no">${ok ? "✓" : ""}</span><span class="t">${t}</span><i>›</i></button>`;
+  return `<div class="card grp"><div style="padding:16px 18px 6px"><h2>Kom igång</h2><small class="n">Två steg så är appen redo.</small></div>${st(c.lim > 0, "Ange ditt fribelopp", "ob1")}${st(S.items.length > 0, "Lägg till din första inkomst", "ob2")}<div style="padding:10px 16px 14px"><button class="sec" id="obx" style="width:100%">Dölj guiden</button></div></div>`;
+}
 function vDash() {
   const c = calc(), [ac, at] = warning(c), p = Math.min(100, c.used), end = S.half === 1 ? "30 juni" : "31 december";
   return `<h1>Dashboard</h1>${CLOUD ? "" : '<div class="alert a-wa">Lokalt läge: ingen koppling till molnet, så din sparade data visas inte här. Kontrollera att config.js finns och är ifylld.</div>'}${picker()}<div class="alert ${ac}">${esc(at)}</div>
-  <div class="card gauge"><svg viewBox="0 0 220 125"><path class="trk" d="M20 110A90 90 0 0 1 200 110" pathLength="100"/><path id="gp" data-p="${p}" d="M20 110A90 90 0 0 1 200 110" pathLength="100" style="stroke:${COL[c.state]};stroke-dasharray:0 100"/></svg>
+  ${onb(c)}<div class="card gauge"><svg viewBox="0 0 220 125"><path class="trk" d="M20 110A90 90 0 0 1 200 110" pathLength="100"/><path id="gp" data-p="${p}" d="M20 110A90 90 0 0 1 200 110" pathLength="100" style="stroke:${COL[c.state]};stroke-dasharray:0 100"/></svg>
   <div class="gc"><small>${c.over ? "över gränsen" : "kvar att tjäna"}</small><b style="color:${COL[c.state]}">${kr0(c.over || c.rest)}</b></div>
   <div class="gs">${pc(c.used)} av ${kr0(c.lim)} använt</div><small class="n">Perioden slutar ${end}</small></div>
   <div class="card tri"><div><small>Registrerat</small><b>${kr0(c.sum)}</b></div><div><small>Fribelopp</small><b>${kr0(c.lim)}</b></div><div><small>Utbetalningar</small><b>${c.inP.length}</b></div></div>
+  ${tip(c)}
   <button class="cta" data-go="inc">Lägg till inkomst</button>
   <details class="card"><summary>Så räknas det</summary><small class="n">Summan av all bruttolön med utbetalningsdatum i perioden (${kr(c.sum)}) delas med fribeloppet (${kr(c.lim)}) = ${pc(c.used)}. Kvar = fribelopp − summa. Det är utbetalningsdatum som räknas, inte när arbetet utfördes. Varning vid ${T.w1} %, stark varning vid ${T.w2} % och vid 100 %. Fribeloppet anger du själv under Inställningar; kontrollera alltid aktuellt belopp hos CSN. Appen är ett hjälpmedel, inte ett officiellt beslut.</small></details>`;
 }
@@ -222,6 +239,14 @@ function vStat() {
   return `<h1>Statistik</h1>${picker()}<div class="card"><h2>Inkomst per månad</h2><div class="read">${S.sel >= 0 ? `${MON[S.sel + (S.half - 1) * 6]}: <b>${kr(m[S.sel])}</b>` : "Tryck på en stapel för att se inkomsten"}</div><div class="cols">${m.map((v, k) => `<div data-m="${k}" class="${k === S.sel ? "sel" : ""}"><i style="height:${Math.max(4, v / mx * 110)}px"></i>${MON[k + (S.half - 1) * 6]}</div>`).join("")}</div></div>
   <div class="card"><h2>Per arbetsgivare</h2>${Object.entries(emp).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="item"><b>${esc(k)}</b><span>${kr(v)}</span></div>`).join("") || "<small class='n'>Ingen data i perioden.</small>"}</div>
   <div class="card"><h2>Nyckeltal</h2><div class="item"><span>Snitt per inkomst</span><b>${c.inP.length ? kr(c.sum / c.inP.length) : "–"}</b></div><div class="item"><span>Använt</span><b>${pc(c.used)}</b></div><div class="item"><span>Kvar</span><b>${kr(c.rest)}</b></div></div>`;
+}
+function contact() {
+  const d = document.createElement("div"); d.className = "dlg-bd";
+  d.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h3>Support och kontakt</h3><p>Har du en fråga eller har du hittat ett fel? Mejla oss så svarar vi så snart vi kan.</p><div class="read" style="margin:14px 0 4px;font-weight:700;overflow-wrap:anywhere">${esc(SUPPORT)}</div><div class="row"><button class="sec" id="cc">Kopiera adress</button><button id="cm">Skriv mejl</button></div><div class="row"><button class="sec" id="cx">Stäng</button></div></div>`;
+  document.body.append(d);
+  $("#cx").onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
+  $("#cm").onclick = () => { location.href = "mailto:" + SUPPORT + "?subject=" + encodeURIComponent("Fribel support"); };
+  $("#cc").onclick = async () => { try { await navigator.clipboard.writeText(SUPPORT); toast("Adressen är kopierad"); } catch (e) { toast("Kunde inte kopiera. Skriv av: " + SUPPORT); } };
 }
 function ask({title, text, ok = "Fortsätt", danger = false, word = ""}) {
   return new Promise(res => {
@@ -262,12 +287,12 @@ const ICO = {
 const ar = (id, ic, t, sub, o = {}) => { const tag = o.href ? "a" : "button", at = o.href ? `href="${o.href}" target="_blank" rel="noopener"` : `type="button" id="${id}"`; return `<${tag} ${at} class="ar ${o.d ? "d" : ""}">${ICO[ic]}<span class="t">${t}${sub ? `<small>${sub}</small>` : ""}</span><i>${o.href ? "↗" : "›"}</i></${tag}>`; };
 function vSet() {
   if (S.sub === "settings") return vSettings();
-  const nm = fullName(S.user?.user_metadata), sup = (window.CSN_CONFIG || {}).support || "";
+  const nm = fullName(S.user?.user_metadata);
   return `<h1>Mitt konto</h1><input id="rf" type="file" accept=".json" hidden>
   <div class="card grp">${CLOUD ? ar("mng", "user", esc(nm) || "Min profil", "Hantera konto") : `<div class="ar" style="cursor:default">${ICO.user}<span class="t">Lokalt läge<small>Datan finns bara i den här webbläsaren och synkas inte.</small></span></div>`}</div>
   <div class="card grp">${ar("tosett", "gear", "Inställningar", "Fribelopp och varningsnivåer")}</div>
   <div class="sh">Data</div>
-  <div class="card grp">${ar("ecsv", "down", "Exportera CSV")}${ar("ebk", "file", "Exportera backup")}${ar("rbk", "up", "Återställ backup")}${CLOUD ? "" : ar("wipe", "trash", "Radera all data", "", {d: 1})}</div>
+  <div class="card grp">${ar("ecsv", "down", "Exportera CSV")}${ar("ebk", "file", "Exportera backup", localStorage.getItem("klyra_backup") ? "Senast: " + localStorage.getItem("klyra_backup") : "Ingen backup gjord än")}${ar("rbk", "up", "Återställ backup")}${CLOUD ? "" : ar("wipe", "trash", "Radera all data", "", {d: 1})}</div>
   <div class="sh">Information och hjälp</div>
   <div class="card grp">${ar("", "link", "Hitta ditt fribelopp", "Öppnar csn.se", {href: "https://www.csn.se/bidrag-och-lan/studiemedel/inkomst-och-fribelopp.html"})}${ar("hlp", "help", "Hjälp och vanliga frågor")}${ar("sup", "head", "Support och kontakt")}${ar("", "shield", "Integritetspolicy", "", {href: "integritet.html"})}</div>
   ${CLOUD ? '<button class="outl" id="lo">Logga ut</button>' : ""}<div class="ver">Version 1.0</div>
@@ -276,7 +301,8 @@ function vSet() {
 function vSettings() {
   return `<h1>Inställningar</h1><button class="back" id="bk">${ICO.back}Mitt konto</button>${picker()}<div class="card"><h2>Fribelopp ${S.half === 1 ? "jan–jun" : "jul–dec"} ${S.year}</h2>
   <input id="sl" type="number" min="0" step="0.01" inputmode="decimal" value="${S.limits[S.year + "-" + S.half] ?? ""}" placeholder="t.ex. 126149"><div class="row"><button id="sls">Spara fribelopp</button></div></div>
-  <div class="card"><h2>Varningsnivåer</h2><small class="n">Procent av fribeloppet. Sparas på den här enheten.</small><div class="two"><div><label>Närmar sig</label><input id="t1" type="number" min="1" max="99" value="${T.w1}"></div><div><label>Stark varning</label><input id="t2" type="number" min="1" max="99" value="${T.w2}"></div></div><div class="row"><button id="tsv" class="sec">Spara nivåer</button></div></div>`;
+  <div class="card"><h2>Varningsnivåer</h2><small class="n">Procent av fribeloppet. Sparas på den här enheten.</small><div class="two"><div><label>Närmar sig</label><input id="t1" type="number" min="1" max="99" value="${T.w1}"></div><div><label>Stark varning</label><input id="t2" type="number" min="1" max="99" value="${T.w2}"></div></div><div class="row"><button id="tsv" class="sec">Spara nivåer</button></div></div>
+  <div class="card"><h2>Timlön</h2><small class="n">Brutto per timme, för uppskattningen på Dashboard. Sparas på den här enheten.</small><input id="wg" type="number" min="0" step="0.01" inputmode="decimal" value="${WAGE || ""}" placeholder="t.ex. 150"><div class="row"><button id="wgs" class="sec">Spara timlön</button></div></div>`;
 }
 function vAuth() {
   const up = S.authMode === "up";
@@ -377,7 +403,6 @@ async function scan(file) {
 
 // ---------- Sidomeny ----------
 function drawer() {
-  const sup = (window.CSN_CONFIG || {}).support || "";
   const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
   return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>Fribel</b><small>${S.user ? "Inloggad" : "Lokalt läge"}</small></div>
   <div class="dsec">Fribelopp</div>
@@ -399,7 +424,7 @@ function drawer() {
     <p><b>Hur raderar jag mitt konto?</b><br>Under Mitt konto, tryck på din profil högst upp och välj Radera kontot helt.</p>
   </div></details>
   <div class="dsec">Support</div>
-  ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("Fribel support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@fribel.se</span></div>'}
+  <button class="mi" id="dct">Kontakta oss<span>›</span></button>
   <a class="mi" href="integritet.html" target="_blank">Integritetspolicy<span>›</span></a>
   <details><summary>Om appen<span>+</span></summary><div><p>Fribel version 1.0. Appen är ett fristående hjälpmedel och inte kopplad till CSN. Beräkningarna är vägledande, det är CSN:s beslut som gäller.</p></div></details>
   ${CLOUD && S.user ? '<div class="dsec">Konto</div><button class="mi" id="dlo">Logga ut<span>›</span></button>' : ""}
@@ -407,6 +432,7 @@ function drawer() {
 }
 function renderDrawer() { $("#dr").innerHTML = S.menu ? drawer() : ""; if (!S.menu) return;
   $("#dbd").onclick = () => { S.menu = false; renderDrawer(); };
+  if ($("#dct")) $("#dct").onclick = contact;
   document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { S.view = b.dataset.nav; S.sub = b.dataset.sub || ""; S.menu = false; S.sheet = false; S.edit = null; render(); });
   if ($("#dlo")) $("#dlo").onclick = async () => { await sb.auth.signOut(); clearCache(); S.user = null; S.items = []; S.menu = false; render(); };
 }
@@ -453,6 +479,9 @@ function bind() {
   if ($("#py")) $("#py").onchange = e => { S.year = +e.target.value; S.sel = -1; render(); };
   document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { S.half = +b.dataset.h; S.sel = -1; render(); });
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.view = b.dataset.go; S.sheet = true; S.edit = null; render(); });
+  if ($("#ob1")) $("#ob1").onclick = () => { S.view = "set"; S.sub = "settings"; render(); scrollTo(0, 0); };
+  if ($("#ob2")) $("#ob2").onclick = () => { S.view = "inc"; S.sheet = true; S.edit = null; render(); };
+  if ($("#obx")) $("#obx").onclick = () => { localStorage.setItem("klyra_onb", "1"); render(); };
   if ($("#add")) $("#add").onclick = () => { S.sheet = true; S.edit = null; render(); };
   if ($("#bdp")) $("#bdp").onclick = () => { S.sheet = false; S.edit = null; S.manage = false; render(); };
   document.querySelectorAll(".cols [data-m]").forEach(b => b.onclick = () => { S.sel = +b.dataset.m; render(); });
@@ -479,8 +508,10 @@ function bind() {
   if (S.view === "set") {
     if ($("#sls")) $("#sls").onclick = async () => { const v = Number($("#sl").value); if (!(v >= 0) || $("#sl").value === "") return toast("Ange ett giltigt belopp."); try { await DB.setLimit(S.year, S.half, v); await refresh(); toast("Sparat"); } catch (e) { toast("Fel: " + e.message); } };
     if ($("#tsv")) $("#tsv").onclick = () => { const a = +$("#t1").value, b = +$("#t2").value; if (!(a > 0 && b > a && b < 100)) return toast("Första nivån måste vara lägre än den andra (under 100)."); T = {w1:a, w2:b}; localStorage.setItem("csn_t", JSON.stringify(T)); toast("Sparat"); };
-    if ($("#ecsv")) $("#ecsv").onclick = () => dl("Fribel.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
-    if ($("#ebk")) $("#ebk").onclick = () => dl("Fribel-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
+    if ($("#wgs")) $("#wgs").onclick = () => { const v = Number($("#wg").value); if (!(v >= 0) || $("#wg").value === "") return toast("Ange ett giltigt belopp."); WAGE = v; localStorage.setItem("klyra_wage", v); toast("Sparat"); };
+    if ($("#ebk")) $("#ebk").addEventListener("click", () => localStorage.setItem("klyra_backup", new Date().toISOString().slice(0, 10)));
+    if ($("#ecsv")) $("#ecsv").onclick = () => dl("fribel.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
+    if ($("#ebk")) $("#ebk").onclick = () => dl("fribel-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
     if ($("#rbk")) $("#rbk").onclick = () => $("#rf").click();
     if ($("#rf")) $("#rf").onchange = async e => {
       try {
@@ -522,19 +553,20 @@ function bind() {
     if ($("#tosett")) $("#tosett").onclick = () => { S.sub = "settings"; render(); scrollTo(0, 0); };
     if ($("#bk")) $("#bk").onclick = () => { S.sub = ""; render(); scrollTo(0, 0); };
     if ($("#hlp")) $("#hlp").onclick = () => { S.menu = true; renderDrawer(); };
-    if ($("#sup")) $("#sup").onclick = () => { const sp = (window.CSN_CONFIG || {}).support; if (sp) location.href = "mailto:" + sp + "?subject=" + encodeURIComponent("Fribel support"); else toast("Supportadressen är inte inställd ännu."); };
+    if ($("#sup")) $("#sup").onclick = contact;
   }
 }
 function dl(name, type, txt) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type})); a.download = name; a.click(); }
 
 let synced = false;
 function startSync() { if (synced) return; synced = true; sb.channel("sync").on("postgres_changes", {event:"*", schema:"public", table:"incomes"}, refresh).on("postgres_changes", {event:"*", schema:"public", table:"limits"}, refresh).subscribe(); }
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 function stored() { try { const k = Object.keys(localStorage).find(k => /^sb-.+-auth-token$/.test(k)); const v = k && JSON.parse(localStorage.getItem(k)); return v && v.user ? v : null; } catch (e) { return null; } }
 (async function init() {
   $("#app").innerHTML = '<div class="splash"><b>Fribel</b><div class="spin"></div></div>';
   if (CLOUD) {
     const st0 = stored();
-    if (st0) { S.user = st0.user; try { const c = JSON.parse(localStorage.getItem("Fribel_cache_" + st0.user.id) || "null"); if (c) { S.items = c.items; S.limits = c.limits; } } catch (e) {} render(); }
+    if (st0) { S.user = st0.user; try { const c = JSON.parse(localStorage.getItem("klyra_cache_" + st0.user.id) || "null"); if (c) { S.items = c.items; S.limits = c.limits; } } catch (e) {} render(); }
     if (!(await loadSb())) { CLOUD = false; throw new Error("Kunde inte ladda inloggningsmodulen. Kontrollera internetanslutningen och försök igen."); }
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
     sb.auth.onAuthStateChange((ev, se) => {
@@ -544,7 +576,7 @@ function stored() { try { const k = Object.keys(localStorage).find(k => /^sb-.+-
     });
     const {data} = await sb.auth.getSession(); let session = data.session;
     if (!session && st0 && st0.refresh_token) { try { const r = await sb.auth.refreshSession({refresh_token: st0.refresh_token}); session = (r.data && r.data.session) || null; } catch (e) {} }
-    S.user = session ? session.user : null;
+    if (session) S.user = session.user; else if (!(st0 && !navigator.onLine)) S.user = null;
     if (S.user) { await refresh(); startSync(); }
     document.addEventListener("visibilitychange", () => { if (!document.hidden && S.user) refresh(); });
   } else await refresh();
