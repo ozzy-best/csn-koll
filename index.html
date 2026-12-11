@@ -212,7 +212,7 @@ function vSet() {
 }
 function vAuth() {
   const up = S.authMode === "up";
-  return `<h1>${up ? "Skapa konto" : "Fribel"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
+  return `<h1>${up ? "Skapa konto" : "Klyra"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
   <div class="card"><form id="af">
   ${up ? '<label>Namn</label><input id="an" required maxlength="80" autocomplete="name"><label>Ålder</label><input id="ag" required type="number" min="16" max="120" inputmode="numeric"><label>Telefonnummer</label><input id="ap2" required type="tel" maxlength="20" autocomplete="tel" placeholder="070 123 45 67">' : ""}
   <label>E-post</label><input id="ae" type="email" required autocomplete="email">
@@ -411,8 +411,8 @@ function bind() {
   if ($("#sls")) {
     $("#sls").onclick = async () => { const v = Number($("#sl").value); if (!(v >= 0) || $("#sl").value === "") return toast("Ange ett giltigt belopp."); try { await DB.setLimit(S.year, S.half, v); await refresh(); toast("Sparat"); } catch (e) { toast("Fel: " + e.message); } };
     $("#tsv").onclick = () => { const a = +$("#t1").value, b = +$("#t2").value; if (!(a > 0 && b > a && b < 100)) return toast("Första nivån måste vara lägre än den andra (under 100)."); T = {w1:a, w2:b}; localStorage.setItem("csn_t", JSON.stringify(T)); toast("Sparat"); };
-    $("#ecsv").onclick = () => dl("Fribel.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
-    $("#ebk").onclick = () => dl("Fribel-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
+    $("#ecsv").onclick = () => dl("klyra.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
+    $("#ebk").onclick = () => dl("klyra-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
     $("#rbk").onclick = () => $("#rf").click();
     $("#rf").onchange = async e => {
       try {
