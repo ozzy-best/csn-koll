@@ -66,7 +66,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:
 nav[hidden]{display:none}nav a{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:20px;color:var(--mu);font-size:.68rem;font-weight:600;cursor:pointer}
 nav a span{display:flex}nav a.on{background:var(--prs);color:var(--pr)}nav svg{width:22px;height:22px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:9}
-#mb{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--tx);padding:0;box-shadow:0 2px 12px rgba(10,20,50,.14);z-index:6;display:flex;align-items:center;justify-content:center}
+#mb{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--tx);padding:0;box-shadow:0 2px 12px rgba(10,20,50,.14);z-index:6;display:flex;align-items:center;justify-content:center}
 #mb[hidden]{display:none}#mb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
 #dr .bdp{z-index:8}.drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,370px);background:var(--card);z-index:9;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow:auto;box-shadow:10px 0 40px rgba(5,10,25,.25);animation:slide .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{from{transform:translateX(-100%)}}
@@ -85,6 +85,14 @@ button:disabled{opacity:.4;cursor:default}
 .lr:last-child{border-bottom:0}.lr i{font-style:normal;color:var(--mu);font-weight:400}.lr.d{color:var(--er)}.lr:active{opacity:.6}
 .st{display:block;margin:2px 0 6px;color:var(--mu);font-size:.88rem}.st b{color:var(--ok)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin-top:8px}
+.splash{display:flex;flex-direction:column;align-items:center;justify-content:center;height:70vh;gap:18px}.splash b{font-size:2rem;letter-spacing:-.03em}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--bd);border-top-color:var(--pr);animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.ar{display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--bd);border-radius:0;font:inherit;font-weight:600;text-align:left;text-decoration:none;box-shadow:none;cursor:pointer}
+.ar:last-child{border-bottom:0}.ar:active{background:var(--prs)}.ar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ar .t{flex:1;min-width:0}.ar small{display:block;color:var(--mu);font-weight:400;font-size:.85rem}.ar i{font-style:normal;color:var(--mu);font-weight:400}.ar.d{color:var(--er)}
+.grp{padding:0;overflow:hidden}.sh{font-size:1.15rem;font-weight:800;margin:24px 4px 8px;letter-spacing:-.01em}
+.outl{width:100%;background:transparent;border:1.5px solid var(--pr);color:var(--pr);padding:15px;box-shadow:none;margin-top:22px}.ver{text-align:center;color:var(--mu);font-size:.82rem;margin:18px 0 0}
+.back{display:flex;align-items:center;gap:2px;background:transparent;color:var(--pr);padding:4px 2px;margin:-4px 0 12px;box-shadow:none}.back svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -92,8 +100,8 @@ button:disabled{opacity:.4;cursor:default}
 <main id="app"></main>
 <nav id="nav" hidden></nav>
 <button id="mb" aria-label="Meny" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="dr"></div>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // Låst gränssnitt: ingen nyp-zoom
 ["gesturestart","gesturechange","gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault()));
@@ -103,8 +111,12 @@ const _C = window.CSN_CONFIG || {};   // värdena ligger i config.js
 const SUPABASE_URL = _C.url || "";
 const SUPABASE_ANON_KEY = _C.key || "";
 // =================================================================================
-const CLOUD = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
-const sb = CLOUD ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let CLOUD = !!(SUPABASE_URL && SUPABASE_ANON_KEY), sb = null;
+if (SUPABASE_URL) { const l = document.createElement("link"); l.rel = "preconnect"; l.href = SUPABASE_URL; document.head.append(l); }
+const SB_SRC = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"];
+async function loadSb() { for (const src of SB_SRC) { if (window.supabase) break; try { await loadJS(src); } catch (e) {} } return !!window.supabase; }
+const fullName = md => (md && (md.first_name || md.last_name)) ? [md.first_name, md.last_name].filter(Boolean).join(" ") : ((md && md.full_name) || "");
+const clearCache = () => Object.keys(localStorage).filter(k => k.startsWith("klyra_cache_")).forEach(k => localStorage.removeItem(k));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kr = n => new Intl.NumberFormat("sv-SE", {style:"currency", currency:"SEK"}).format(n);
@@ -112,7 +124,7 @@ const pc = n => n.toLocaleString("sv-SE", {maximumFractionDigits:1}) + " %";
 const cents = v => Math.round(Number(v) * 100);
 const MON = ["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
 const now = new Date();
-const S = {items:[], limits:{}, year:now.getFullYear(), half:now.getMonth() < 6 ? 1 : 2, view:"dash", sel:-1, sheet:false, menu:false, edit:null, fm:"", user:null};
+const S = {items:[], limits:{}, year:now.getFullYear(), half:now.getMonth() < 6 ? 1 : 2, view:"dash", sub:"", sel:-1, sheet:false, menu:false, edit:null, fm:"", user:null};
 let T = JSON.parse(localStorage.getItem("csn_t") || '{"w1":70,"w2":85}');
 const halfOf = d => Number(d.slice(5,7)) <= 6 ? 1 : 2;
 const toast = m => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2500); };
@@ -123,9 +135,10 @@ const lset = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const DB = {
   async load() {
     if (CLOUD) {
-      const a = await sb.from("incomes").select("*").order("paid_date", {ascending:false}); if (a.error) throw a.error;
-      const b = await sb.from("limits").select("*"); if (b.error) throw b.error;
+      const [a, b] = await Promise.all([sb.from("incomes").select("*").order("paid_date", {ascending:false}), sb.from("limits").select("*")]);
+      if (a.error) throw a.error; if (b.error) throw b.error;
       S.items = a.data; S.limits = {}; b.data.forEach(l => S.limits[l.year + "-" + l.half] = Number(l.amount));
+      if (S.user) try { localStorage.setItem("klyra_cache_" + S.user.id, JSON.stringify({items: S.items, limits: S.limits})); } catch (e) {}
     } else { S.items = lget("csn_items"); S.limits = lget("csn_limits"); }
   },
   async save(it) {
@@ -157,7 +170,7 @@ function calc() {
   return {inP, sum, lim, used, rest: Math.max(0, lim - sum), over: Math.max(0, sum - lim), state};
 }
 function warning(c) {
-  if (c.state === "none") return ["a-wa", "Ange fribeloppet för perioden under Inställningar."];
+  if (c.state === "none") return ["a-wa", "Ange fribeloppet för perioden under Mitt konto, Inställningar."];
   if (c.used > 100) return ["a-er", `Du har överskridit fribeloppet med ${kr(c.over)}.`];
   if (c.used >= 100) return ["a-er", "Du har nått fribeloppet. Mer inkomst överskrider gränsen."];
   if (c.used >= T.w2) return ["a-er", `Varning: ${pc(c.used)} använt. Endast ${kr(c.rest)} kvar.`];
@@ -210,7 +223,7 @@ function vStat() {
   <div class="card"><h2>Per arbetsgivare</h2>${Object.entries(emp).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="item"><b>${esc(k)}</b><span>${kr(v)}</span></div>`).join("") || "<small class='n'>Ingen data i perioden.</small>"}</div>
   <div class="card"><h2>Nyckeltal</h2><div class="item"><span>Snitt per inkomst</span><b>${c.inP.length ? kr(c.sum / c.inP.length) : "–"}</b></div><div class="item"><span>Använt</span><b>${pc(c.used)}</b></div><div class="item"><span>Kvar</span><b>${kr(c.rest)}</b></div></div>`;
 }
-function ask({title, text, ok = "Bekräfta", danger = false, word = ""}) {
+function ask({title, text, ok = "Fortsätt", danger = false, word = ""}) {
   return new Promise(res => {
     const d = document.createElement("div"); d.className = "dlg-bd";
     d.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text || "")}</p>${word ? `<label>Skriv ${esc(word)} för att bekräfta</label><input id="dw" autocomplete="off" autocapitalize="characters">` : ""}<div class="row"><button class="sec" id="dn">Avbryt</button><button class="${danger ? "dng" : ""}" id="dy" ${word ? "disabled" : ""}>${esc(ok)}</button></div></div>`;
@@ -222,30 +235,54 @@ function ask({title, text, ok = "Bekräfta", danger = false, word = ""}) {
 }
 const lr = (id, t, d) => `<button class="lr ${d ? "d" : ""}" id="${id}"><span>${t}</span><i>›</i></button>`;
 function manageSheet() {
-  const md = S.user?.user_metadata || {};
+  const md = S.user?.user_metadata || {}, parts = (md.full_name || "").trim().split(/\s+/), first = md.first_name ?? parts[0] ?? "", last = md.last_name ?? parts.slice(1).join(" ");
   return `<div class="bdp open" id="bdp"></div><div class="sheet open"><div class="grab"></div><h2>Hantera konto</h2>
   <div class="dsec">Dina uppgifter</div>
-  <form id="pf"><label>Namn</label><input id="pn" required maxlength="80" autocomplete="name" value="${esc(md.full_name)}"><div class="two"><div><label>Ålder</label><input id="pg" required type="number" min="16" max="120" inputmode="numeric" value="${esc(md.age)}"></div><div><label>Telefon</label><input id="pt" required type="tel" maxlength="20" autocomplete="tel" value="${esc(md.phone)}"></div></div>
+  <form id="pf"><div class="two"><div><label>Förnamn</label><input id="pn" required maxlength="40" autocomplete="given-name" value="${esc(first)}"></div><div><label>Efternamn</label><input id="pl" required maxlength="40" autocomplete="family-name" value="${esc(last)}"></div></div>
+  <div class="two"><div><label>Ålder</label><input id="pg" required type="number" min="16" max="120" inputmode="numeric" value="${esc(md.age)}"></div><div><label>Telefon</label><input id="pt" required type="tel" maxlength="20" autocomplete="tel" value="${esc(md.phone)}"></div></div>
   <div class="row"><button type="submit">Spara ändringar</button></div></form>
-  <div class="dsec">Lösenord</div>
-  <form id="pw"><label>Nytt lösenord (minst 8 tecken)</label><input id="pw1" type="password" minlength="8" autocomplete="new-password"><div class="row"><button type="submit" class="sec">Byt lösenord</button></div></form>
+  <div class="dsec">Byt lösenord</div>
+  <form id="pw"><label>Nuvarande lösenord</label><input id="pw0" type="password" required autocomplete="current-password"><label>Nytt lösenord (minst 8 tecken)</label><input id="pw1" type="password" minlength="8" required autocomplete="new-password"><div class="row"><button type="submit" class="sec">Byt lösenord</button></div></form>
   <div class="dsec">Radera</div>
   ${lr("wipe", "Radera all data (behåll kontot)", 1)}${lr("dacc", "Radera kontot helt", 1)}
   <div class="row"><button class="sec" id="mclose">Stäng</button></div></div>`;
 }
+const ICO = {
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3"/><path d="M6.5 18.5c1-2.6 3.3-4 5.5-4s4.5 1.4 5.5 4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>',
+  file:'<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M12 15.5V4M7.5 8 12 3.5 16.5 8M5 19.5h14"/></svg>',
+  head:'<svg viewBox="0 0 24 24"><path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/></svg>',
+  help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>',
+  trash:'<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'};
+const ar = (id, ic, t, sub, o = {}) => { const tag = o.href ? "a" : "button", at = o.href ? `href="${o.href}" target="_blank" rel="noopener"` : `type="button" id="${id}"`; return `<${tag} ${at} class="ar ${o.d ? "d" : ""}">${ICO[ic]}<span class="t">${t}${sub ? `<small>${sub}</small>` : ""}</span><i>${o.href ? "↗" : "›"}</i></${tag}>`; };
 function vSet() {
-  return `<h1>Inställningar</h1>${picker()}<div class="card"><h2>Fribelopp ${S.half === 1 ? "jan–jun" : "jul–dec"} ${S.year}</h2>
-  <input id="sl" type="number" min="0" step="0.01" inputmode="decimal" value="${S.limits[S.year + "-" + S.half] ?? ""}" placeholder="t.ex. 126149"><div class="row"><button id="sls">Spara fribelopp</button></div></div>
-  <div class="card"><h2>Varningsnivåer</h2><small class="n">Procent av fribeloppet. Sparas på den här enheten.</small><div class="two"><div><label>Närmar sig</label><input id="t1" type="number" min="1" max="99" value="${T.w1}"></div><div><label>Stark varning</label><input id="t2" type="number" min="1" max="99" value="${T.w2}"></div></div><div class="row"><button id="tsv" class="sec">Spara nivåer</button></div></div>
-  <div class="card"><h2>Data</h2><input id="rf" type="file" accept=".json" hidden>${lr("ecsv", "Exportera CSV")}${lr("ebk", "Exportera backup")}${lr("rbk", "Återställ backup")}${CLOUD ? "" : lr("wipe", "Radera all data", 1)}</div>
-  <div class="card"><h2>Konto</h2><small class="st">${CLOUD ? "<b>●</b> Molnsynk aktiv" : "Lokalt läge: datan finns bara i den här webbläsaren och synkas inte."}</small>${CLOUD ? lr("mng", "Hantera konto") : ""}<a class="lr" href="integritet.html" target="_blank"><span>Integritetspolicy</span><i>›</i></a>${CLOUD ? lr("lo", "Logga ut") : ""}</div>
+  if (S.sub === "settings") return vSettings();
+  const nm = fullName(S.user?.user_metadata), sup = (window.CSN_CONFIG || {}).support || "";
+  return `<h1>Mitt konto</h1><input id="rf" type="file" accept=".json" hidden>
+  <div class="card grp">${CLOUD ? ar("mng", "user", esc(nm) || "Min profil", "Hantera konto") : `<div class="ar" style="cursor:default">${ICO.user}<span class="t">Lokalt läge<small>Datan finns bara i den här webbläsaren och synkas inte.</small></span></div>`}</div>
+  <div class="card grp">${ar("tosett", "gear", "Inställningar", "Fribelopp och varningsnivåer")}</div>
+  <div class="sh">Data</div>
+  <div class="card grp">${ar("ecsv", "down", "Exportera CSV")}${ar("ebk", "file", "Exportera backup")}${ar("rbk", "up", "Återställ backup")}${CLOUD ? "" : ar("wipe", "trash", "Radera all data", "", {d: 1})}</div>
+  <div class="sh">Information och hjälp</div>
+  <div class="card grp">${ar("", "link", "Hitta ditt fribelopp", "Öppnar csn.se", {href: "https://www.csn.se/bidrag-och-lan/studiemedel/inkomst-och-fribelopp.html"})}${ar("hlp", "help", "Hjälp och vanliga frågor")}${ar("sup", "head", "Support och kontakt")}${ar("", "shield", "Integritetspolicy", "", {href: "integritet.html"})}</div>
+  ${CLOUD ? '<button class="outl" id="lo">Logga ut</button>' : ""}<div class="ver">Version 1.0</div>
   ${CLOUD && S.manage ? manageSheet() : ""}`;
+}
+function vSettings() {
+  return `<h1>Inställningar</h1><button class="back" id="bk">${ICO.back}Mitt konto</button>${picker()}<div class="card"><h2>Fribelopp ${S.half === 1 ? "jan–jun" : "jul–dec"} ${S.year}</h2>
+  <input id="sl" type="number" min="0" step="0.01" inputmode="decimal" value="${S.limits[S.year + "-" + S.half] ?? ""}" placeholder="t.ex. 126149"><div class="row"><button id="sls">Spara fribelopp</button></div></div>
+  <div class="card"><h2>Varningsnivåer</h2><small class="n">Procent av fribeloppet. Sparas på den här enheten.</small><div class="two"><div><label>Närmar sig</label><input id="t1" type="number" min="1" max="99" value="${T.w1}"></div><div><label>Stark varning</label><input id="t2" type="number" min="1" max="99" value="${T.w2}"></div></div><div class="row"><button id="tsv" class="sec">Spara nivåer</button></div></div>`;
 }
 function vAuth() {
   const up = S.authMode === "up";
   return `<h1>${up ? "Skapa konto" : "Klyra"}</h1><p style="margin:-.6rem 0 1rem;color:var(--mu)">${up ? "Fyll i dina uppgifter för att komma igång." : "Se hur mycket du kan tjäna innan fribeloppet tar slut."}</p>
   <div class="card"><form id="af">
-  ${up ? '<label>Namn</label><input id="an" required maxlength="80" autocomplete="name"><label>Ålder</label><input id="ag" required type="number" min="16" max="120" inputmode="numeric"><label>Telefonnummer</label><input id="ap2" required type="tel" maxlength="20" autocomplete="tel" placeholder="070 123 45 67">' : ""}
+  ${up ? '<div class="two"><div><label>Förnamn</label><input id="an" required maxlength="40" autocomplete="given-name"></div><div><label>Efternamn</label><input id="al" required maxlength="40" autocomplete="family-name"></div></div><label>Ålder</label><input id="ag" required type="number" min="16" max="120" inputmode="numeric"><label>Telefonnummer</label><input id="ap2" required type="tel" maxlength="20" autocomplete="tel" placeholder="070 123 45 67">' : ""}
   <label>E-post</label><input id="ae" type="email" required autocomplete="email">
   <label>Lösenord${up ? " (minst 8 tecken)" : ""}</label><input id="ap" type="password" minlength="8" required autocomplete="${up ? "new-password" : "current-password"}">
   ${up ? '<label style="display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--tx)"><input id="ac" type="checkbox" required style="width:22px;min-height:22px;-webkit-appearance:checkbox;appearance:auto;margin-top:2px;flex:none"><span>Jag godkänner <a href="integritet.html" target="_blank">integritetspolicyn</a>.</span></label>' : ""}
@@ -351,7 +388,7 @@ function drawer() {
     <p><b>3.</b> Skriv in beloppet för rätt halvår under Inställningar.</p>
     ${ext("https://www.csn.se/bidrag-och-lan/studiemedel/inkomst-och-fribelopp.html", "Om fribelopp på csn.se")}
     ${ext("https://www.csn.se/om-webbplatsen/mina-sidor-och-e-tjanster.html", "CSN Mina sidor och appen")}
-    <button class="mi" data-nav="set" style="color:var(--pr);padding-left:0">Öppna Inställningar<span>›</span></button>
+    <button class="mi" data-nav="set" data-sub="settings" style="color:var(--pr);padding-left:0">Öppna Inställningar<span>›</span></button>
   </div></details>
   <details><summary>Saknar du lönespec?<span>+</span></summary><div><p>Redovisade månadsinkomster kan du se hos Skatteverket: logga in på Mina sidor, välj Skatter och sedan Mina inkomstuppgifter.</p>${ext("https://www.skatteverket.se/", "Skatteverket")}</div></details>
   <div class="dsec">Hjälp</div>
@@ -359,7 +396,7 @@ function drawer() {
     <p><b>Vilken inkomst räknas?</b><br>Appen summerar bruttolön efter utbetalningsdatum, alltså när pengarna betalades ut, inte när du jobbade. Kontrollera alltid hur CSN räknar för just dig.</p>
     <p><b>Vad händer om jag går över?</b><br>Har du högre inkomst än fribeloppet får du mindre bidrag och lån. Meddela CSN så fort du vet att din inkomst ändras.</p>
     <p><b>Synkas min data?</b><br>Ja, när du är inloggad syns samma data på alla dina enheter.</p>
-    <p><b>Hur raderar jag mitt konto?</b><br>Under Inställningar, längst ner under Konto.</p>
+    <p><b>Hur raderar jag mitt konto?</b><br>Under Mitt konto, tryck på din profil högst upp och välj Radera kontot helt.</p>
   </div></details>
   <div class="dsec">Support</div>
   ${sup ? `<a class="mi" href="mailto:${esc(sup)}?subject=${encodeURIComponent("Klyra support")}">Kontakta oss<span>›</span></a>` : '<div class="mi" style="opacity:.6">Kontakta oss<span>support@csnkoll.se</span></div>'}
@@ -370,8 +407,8 @@ function drawer() {
 }
 function renderDrawer() { $("#dr").innerHTML = S.menu ? drawer() : ""; if (!S.menu) return;
   $("#dbd").onclick = () => { S.menu = false; renderDrawer(); };
-  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { S.view = b.dataset.nav; S.menu = false; S.sheet = false; S.edit = null; render(); });
-  if ($("#dlo")) $("#dlo").onclick = async () => { await sb.auth.signOut(); S.user = null; S.items = []; S.menu = false; render(); };
+  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { S.view = b.dataset.nav; S.sub = b.dataset.sub || ""; S.menu = false; S.sheet = false; S.edit = null; render(); });
+  if ($("#dlo")) $("#dlo").onclick = async () => { await sb.auth.signOut(); clearCache(); S.user = null; S.items = []; S.menu = false; render(); };
 }
 $("#mb").onclick = () => { S.menu = true; renderDrawer(); };
 
@@ -386,7 +423,7 @@ function render() {
   }
   if (CLOUD && !S.user) { nav.hidden = true; $("#mb").hidden = true; document.body.classList.remove("in"); S.menu = false; $("#dr").innerHTML = ""; $("#app").innerHTML = vAuth(); return bindAuth(); }
   nav.hidden = false; $("#mb").hidden = false; document.body.classList.add("in");
-  const tabs = [["dash",'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',"Dashboard"],["inc",'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',"Inkomster"],["stat",'<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',"Statistik"],["set",'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',"Inställningar"]];
+  const tabs = [["dash",'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',"Dashboard"],["inc",'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',"Inkomster"],["stat",'<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',"Statistik"],["set",'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="3"/><path d="M6.5 18.5c1-2.6 3.3-4 5.5-4s4.5 1.4 5.5 4"/></svg>',"Mitt konto"]];
   nav.innerHTML = tabs.map(t => `<a data-v="${t[0]}" class="${S.view === t[0] ? "on" : ""}"><span>${t[1]}</span>${t[2]}</a>`).join("");
   $("#app").innerHTML = {dash:vDash, inc:vInc, stat:vStat, set:vSet}[S.view]();
   bind(); renderDrawer();
@@ -399,11 +436,11 @@ function bindAuth() {
     ev.preventDefault();
     const up = S.authMode === "up", cred = {email: $("#ae").value.trim(), password: $("#ap").value};
     if (up) {
-      const name = $("#an").value.trim(), age = Number($("#ag").value), phone = $("#ap2").value.trim(), digits = phone.replace(/\D/g, "");
-      if (name.length < 2) return toast("Skriv ditt namn.");
+      const first = $("#an").value.trim(), last = $("#al").value.trim(), age = Number($("#ag").value), phone = $("#ap2").value.trim(), digits = phone.replace(/\D/g, "");
+      if (!first || !last) return toast("Fyll i både förnamn och efternamn.");
       if (!Number.isInteger(age) || age < 16 || age > 120) return toast("Ange en giltig ålder (16 år eller äldre).");
       if (!/^\+?[\d\s\-()]+$/.test(phone) || digits.length < 7 || digits.length > 15) return toast("Ange ett giltigt telefonnummer.");
-      cred.options = {data: {full_name: name, age, phone}};
+      cred.options = {data: {full_name: first + " " + last, first_name: first, last_name: last, age, phone}};
     }
     const r = up ? await sb.auth.signUp(cred) : await sb.auth.signInWithPassword(cred);
     if (r.error) return toast(sbErr(r.error.message));
@@ -412,7 +449,7 @@ function bindAuth() {
   };
 }
 function bind() {
-  document.querySelectorAll("nav a").forEach(a => a.onclick = () => { S.view = a.dataset.v; S.edit = null; S.sheet = false; S.manage = false; render(); });
+  document.querySelectorAll("nav a").forEach(a => a.onclick = () => { S.view = a.dataset.v; S.edit = null; S.sheet = false; S.manage = false; S.sub = ""; render(); });
   if ($("#py")) $("#py").onchange = e => { S.year = +e.target.value; S.sel = -1; render(); };
   document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { S.half = +b.dataset.h; S.sel = -1; render(); });
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.view = b.dataset.go; S.sheet = true; S.edit = null; render(); });
@@ -435,57 +472,79 @@ function bind() {
     $("#fm").onchange = e => { S.fm = e.target.value; render(); }; $("#fclr").onclick = () => { S.fm = ""; render(); };
     document.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { S.edit = b.dataset.e; render(); scrollTo(0, 0); });
     document.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => {
-      if (!await ask({title: "Ta bort inkomsten?", text: "Det går inte att ångra.", ok: "Ta bort", danger: true})) return;
+      if (!await ask({title: "Ta bort inkomsten?", text: "Det går inte att ångra.", ok: "Fortsätt", danger: true})) return;
       try { await DB.del(b.dataset.d); await refresh(); } catch (e) { toast("Fel: " + e.message); }
     });
   }
-  if ($("#sls")) {
-    $("#sls").onclick = async () => { const v = Number($("#sl").value); if (!(v >= 0) || $("#sl").value === "") return toast("Ange ett giltigt belopp."); try { await DB.setLimit(S.year, S.half, v); await refresh(); toast("Sparat"); } catch (e) { toast("Fel: " + e.message); } };
-    $("#tsv").onclick = () => { const a = +$("#t1").value, b = +$("#t2").value; if (!(a > 0 && b > a && b < 100)) return toast("Första nivån måste vara lägre än den andra (under 100)."); T = {w1:a, w2:b}; localStorage.setItem("csn_t", JSON.stringify(T)); toast("Sparat"); };
-    $("#ecsv").onclick = () => dl("klyra.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
-    $("#ebk").onclick = () => dl("klyra-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
-    $("#rbk").onclick = () => $("#rf").click();
-    $("#rf").onchange = async e => {
+  if (S.view === "set") {
+    if ($("#sls")) $("#sls").onclick = async () => { const v = Number($("#sl").value); if (!(v >= 0) || $("#sl").value === "") return toast("Ange ett giltigt belopp."); try { await DB.setLimit(S.year, S.half, v); await refresh(); toast("Sparat"); } catch (e) { toast("Fel: " + e.message); } };
+    if ($("#tsv")) $("#tsv").onclick = () => { const a = +$("#t1").value, b = +$("#t2").value; if (!(a > 0 && b > a && b < 100)) return toast("Första nivån måste vara lägre än den andra (under 100)."); T = {w1:a, w2:b}; localStorage.setItem("csn_t", JSON.stringify(T)); toast("Sparat"); };
+    if ($("#ecsv")) $("#ecsv").onclick = () => dl("klyra.csv", "text/csv", "\ufeffArbetsgivare;Brutto;Utbetalningsdatum;Kategori;Beskrivning\n" + S.items.map(i => [i.employer, i.amount, i.paid_date, i.category || "", i.description || ""].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";")).join("\n"));
+    if ($("#ebk")) $("#ebk").onclick = () => dl("klyra-backup.json", "application/json", JSON.stringify({version:1, items:S.items.map(({employer, amount, paid_date, category, description}) => ({employer, amount, paid_date, category, description})), limits:S.limits}));
+    if ($("#rbk")) $("#rbk").onclick = () => $("#rf").click();
+    if ($("#rf")) $("#rf").onchange = async e => {
       try {
         const j = JSON.parse(await e.target.files[0].text());
-        if (!Array.isArray(j.items)) throw new Error("bad"); if (!await ask({title: "Återställ backup?", text: `${j.items.length} inkomster läggs till i ditt konto.`, ok: "Återställ"})) return;
+        if (!Array.isArray(j.items)) throw new Error("bad"); if (!await ask({title: "Återställ backup?", text: `${j.items.length} inkomster läggs till i ditt konto.`, ok: "Fortsätt"})) return;
         for (const i of j.items) { if (!(Number(i.amount) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(i.paid_date)) continue; await DB.save({employer:String(i.employer || "").slice(0, 80), amount:Number(i.amount), paid_date:i.paid_date, category:i.category || "", description:i.description || ""}); }
         for (const [k, v] of Object.entries(j.limits || {})) { const [y, h] = k.split("-"); await DB.setLimit(+y, +h, Number(v)); }
         await refresh(); toast("Backup återställd");
       } catch (err) { toast("Ogiltig backupfil"); }
     };
     if ($("#wipe")) $("#wipe").onclick = async () => {
-      if (!await ask({title: "Radera all data?", text: "Alla inkomster och fribelopp raderas permanent.", ok: "Radera allt", danger: true, word: "RADERA"})) return;
+      if (!await ask({title: "Radera all data?", text: "Alla inkomster och fribelopp raderas permanent.", ok: "Fortsätt", danger: true})) return;
       try { await DB.wipe(); S.manage = false; await refresh(); toast("Allt raderat"); } catch (e) { toast("Fel: " + e.message); }
     };
     if ($("#dacc")) $("#dacc").onclick = async () => {
-      if (!await ask({title: "Radera kontot helt?", text: "Ditt konto och all din data raderas permanent. Det går inte att ångra.", ok: "Radera konto", danger: true, word: "RADERA"})) return;
+      if (!await ask({title: "Radera kontot helt?", text: "Ditt konto och all din data raderas permanent. Det går inte att ångra.", ok: "Fortsätt", danger: true})) return;
       const r = await sb.rpc("delete_my_account"); if (r.error) return toast("Kunde inte radera: " + r.error.message);
-      await sb.auth.signOut(); S.user = null; S.items = []; S.manage = false; render(); toast("Kontot är raderat");
+      await sb.auth.signOut(); clearCache(); S.user = null; S.items = []; S.manage = false; render(); toast("Kontot är raderat");
     };
-    if ($("#lo")) $("#lo").onclick = async () => { await sb.auth.signOut(); S.user = null; S.items = []; render(); };
+    if ($("#lo")) $("#lo").onclick = async () => { await sb.auth.signOut(); clearCache(); S.user = null; S.items = []; render(); };
     if ($("#mng")) $("#mng").onclick = () => { S.manage = true; render(); };
     if ($("#mclose")) $("#mclose").onclick = () => { S.manage = false; render(); };
     if ($("#pf")) $("#pf").onsubmit = async ev => {
       ev.preventDefault();
-      const name = $("#pn").value.trim(), age = Number($("#pg").value), phone = $("#pt").value.trim(), digits = phone.replace(/\D/g, "");
-      if (name.length < 2) return toast("Skriv ditt namn.");
+      const first = $("#pn").value.trim(), last = $("#pl").value.trim(), age = Number($("#pg").value), phone = $("#pt").value.trim(), digits = phone.replace(/\D/g, "");
+      if (!first || !last) return toast("Fyll i både förnamn och efternamn.");
       if (!Number.isInteger(age) || age < 16 || age > 120) return toast("Ange en giltig ålder (16 år eller äldre).");
       if (!/^\+?[\d\s\-()]+$/.test(phone) || digits.length < 7 || digits.length > 15) return toast("Ange ett giltigt telefonnummer.");
-      const r = await sb.auth.updateUser({data: {full_name: name, age, phone}});
-      if (r.error) return toast(sbErr(r.error.message)); S.user = r.data.user; toast("Uppgifterna är sparade");
+      const r = await sb.auth.updateUser({data: {full_name: first + " " + last, first_name: first, last_name: last, age, phone}});
+      if (r.error) return toast(sbErr(r.error.message)); S.user = r.data.user; toast("Uppgifterna är sparade"); render();
     };
-    if ($("#pw")) $("#pw").onsubmit = async ev => { ev.preventDefault(); const v = $("#pw1").value; if (v.length < 8) return toast("Minst 8 tecken."); const r = await sb.auth.updateUser({password: v}); if (r.error) return toast(sbErr(r.error.message)); $("#pw1").value = ""; toast("Lösenordet är ändrat"); };
+    if ($("#pw")) $("#pw").onsubmit = async ev => {
+      ev.preventDefault(); const old = $("#pw0").value, v = $("#pw1").value;
+      if (!old) return toast("Ange ditt nuvarande lösenord."); if (v.length < 8) return toast("Det nya lösenordet måste ha minst 8 tecken.");
+      const c = await sb.auth.signInWithPassword({email: S.user.email, password: old}); if (c.error) return toast("Fel nuvarande lösenord.");
+      const r = await sb.auth.updateUser({password: v}); if (r.error) return toast(sbErr(r.error.message));
+      $("#pw0").value = ""; $("#pw1").value = ""; toast("Lösenordet är ändrat");
+    };
+    if ($("#tosett")) $("#tosett").onclick = () => { S.sub = "settings"; render(); scrollTo(0, 0); };
+    if ($("#bk")) $("#bk").onclick = () => { S.sub = ""; render(); scrollTo(0, 0); };
+    if ($("#hlp")) $("#hlp").onclick = () => { S.menu = true; renderDrawer(); };
+    if ($("#sup")) $("#sup").onclick = () => { const sp = (window.CSN_CONFIG || {}).support; if (sp) location.href = "mailto:" + sp + "?subject=" + encodeURIComponent("Klyra support"); else toast("Supportadressen är inte inställd ännu."); };
   }
 }
 function dl(name, type, txt) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type})); a.download = name; a.click(); }
 
 let synced = false;
 function startSync() { if (synced) return; synced = true; sb.channel("sync").on("postgres_changes", {event:"*", schema:"public", table:"incomes"}, refresh).on("postgres_changes", {event:"*", schema:"public", table:"limits"}, refresh).subscribe(); }
+function stored() { try { const k = Object.keys(localStorage).find(k => /^sb-.+-auth-token$/.test(k)); const v = k && JSON.parse(localStorage.getItem(k)); return v && v.user ? v : null; } catch (e) { return null; } }
 (async function init() {
+  $("#app").innerHTML = '<div class="splash"><b>Klyra</b><div class="spin"></div></div>';
   if (CLOUD) {
-    sb.auth.onAuthStateChange((ev, se) => { S.user = se?.user || null; if (ev === "PASSWORD_RECOVERY") { S.recover = true; render(); } });
-    const {data} = await sb.auth.getSession(); S.user = data.session?.user || null;
+    const st0 = stored();
+    if (st0) { S.user = st0.user; try { const c = JSON.parse(localStorage.getItem("klyra_cache_" + st0.user.id) || "null"); if (c) { S.items = c.items; S.limits = c.limits; } } catch (e) {} render(); }
+    if (!(await loadSb())) { CLOUD = false; throw new Error("Kunde inte ladda inloggningsmodulen. Kontrollera internetanslutningen och försök igen."); }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+    sb.auth.onAuthStateChange((ev, se) => {
+      if (ev === "SIGNED_OUT") { S.user = null; S.items = []; clearCache(); render(); }
+      else if (se && se.user) S.user = se.user;
+      if (ev === "PASSWORD_RECOVERY") { S.recover = true; render(); }
+    });
+    const {data} = await sb.auth.getSession(); let session = data.session;
+    if (!session && st0 && st0.refresh_token) { try { const r = await sb.auth.refreshSession({refresh_token: st0.refresh_token}); session = (r.data && r.data.session) || null; } catch (e) {} }
+    S.user = session ? session.user : null;
     if (S.user) { await refresh(); startSync(); }
     document.addEventListener("visibilitychange", () => { if (!document.hidden && S.user) refresh(); });
   } else await refresh();
