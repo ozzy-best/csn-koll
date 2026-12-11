@@ -311,7 +311,7 @@ async function scan(file) {
 function drawer() {
   const sup = (window.CSN_CONFIG || {}).support || "";
   const ext = (h, t) => `<a class="mi" href="${h}" target="_blank" rel="noopener">${t}<span>↗</span></a>`;
-  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>CSN-koll</b><small>${S.user ? (S.user.user_metadata?.full_name ? esc(S.user.user_metadata.full_name) + "<br>" : "") + esc(S.user.email) : "Lokalt läge"}</small></div>
+  return `<div class="bdp open" id="dbd"></div><aside class="drawer" aria-label="Meny"><div class="dh"><b>["Namn", md.full_name]</b><small>${S.user ? (S.user.user_metadata?.full_name ? esc(S.user.user_metadata.full_name) + "<br>" : "") + esc(S.user.email) : "Lokalt läge"}</small></div>
   <div class="dsec">Fribelopp</div>
   <details><summary>Så hittar du ditt fribelopp<span>+</span></summary><div>
     <p>Fribeloppet är gränsen för hur stor inkomst du får ha under ett kalenderhalvår innan dina studiemedel påverkas. Det är personligt och beror bland annat på hur många veckor du har studiemedel.</p>
